@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ndisItemFor } from "@/utils/ndisItems";
+import { invoiceRecipientEmail } from "@/utils/invoiceRecipient";
 import NDISItemSelect from "@/components/NDISItemSelect";
 import FinanceNav from "@/components/FinanceNav";
 
@@ -85,7 +86,10 @@ function InvoiceTracker({ onReload }) {
         }
         return updated;
       });
-      return { ...prev, line_items: items };
+      const next = { ...prev, line_items: items };
+      // Recipient follows the shift dates: 21/12/2026 onward → Leapin, earlier → PlanHero
+      if (field === "date") next.plan_manager_email = invoiceRecipientEmail(items.map(l => l.date), prev.plan_manager_email);
+      return next;
     });
   };
 

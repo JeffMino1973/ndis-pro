@@ -10,7 +10,7 @@ import FinanceNav from "@/components/FinanceNav";
 import { formatDate } from "@/lib/utils";
 import { LOGO_URL } from "@/utils/brandLogo";
 
-const INVOICE_EMAIL = "invoices@planhero.com.au";
+import { invoiceRecipientEmail, INVOICE_EMAIL_PREVIOUS } from "@/utils/invoiceRecipient";
 
 function calcHours(start, end) {
   if (!start || !end) return 0;
@@ -181,7 +181,7 @@ function Step2Invoice({ weekStart, shifts, participants, config, onDone, done })
 table{width:100%;border-collapse:collapse;}thead tr{background:#1a2e4a;color:#fff;}thead th{padding:9px 10px;font-size:12px;font-weight:bold;text-align:left;color:#fff;}
 @media print{.no-print{display:none;}}</style></head><body>
 <div class="header"><img src="${LOGO_URL}" style="width:170px"/><div style="text-align:right"><div class="tax-title">TAX INVOICE</div><div style="font-weight:bold;font-size:13px;">${config?.businessName||"SZ-Jie Support Services"}</div><div style="font-size:12px;">ABN: ${config?.abn||""}<br/>${config?.address||""}<br/>${config?.email||""}<br/>${config?.phone||""}</div></div></div>
-<div style="margin-bottom:8px;font-size:12px;line-height:2;"><div><b>INVOICE #</b> ${invNum}</div><div><b>Date:</b> ${today}</div><div><b>Client:</b> ${participant}</div><div><b>NDIS:</b> ${pData?.ndis_number||"—"}</div>${pData?.plan_coordinator_email?`<div><b>To:</b> ${pData.plan_coordinator_email}</div>`:""}</div>
+<div style="margin-bottom:8px;font-size:12px;line-height:2;"><div><b>INVOICE #</b> ${invNum}</div><div><b>Date:</b> ${today}</div><div><b>Client:</b> ${participant}</div><div><b>NDIS:</b> ${pData?.ndis_number||"—"}</div>${invoiceRecipientEmail(pShifts.map(sh => sh.date), pData?.plan_coordinator_email || INVOICE_EMAIL_PREVIOUS)?`<div><b>To:</b> ${invoiceRecipientEmail(pShifts.map(sh => sh.date), pData?.plan_coordinator_email || INVOICE_EMAIL_PREVIOUS)}</div>`:""}</div>
 <table><thead><tr><th>Date</th><th>Time</th><th>Item Number</th><th>Description</th><th style="text-align:right">Unit price</th><th style="text-align:center">Qty</th><th style="text-align:right">Line total</th></tr></thead><tbody>${rows}</tbody></table>
 <div style="display:flex;justify-content:flex-end;margin-top:8px;"><table style="width:340px;border-collapse:collapse;">
 <tr><td style="padding:7px 14px;border:1px solid #c5d7ec;background:#dce8f5;text-align:right;font-size:12px;">Subtotal</td><td style="padding:7px 14px;border:1px solid #c5d7ec;background:#fff;text-align:right;font-size:12px;">$${subtotal.toFixed(2)}</td></tr>
@@ -202,13 +202,14 @@ table{width:100%;border-collapse:collapse;}thead tr{background:#1a2e4a;color:#ff
       return { date: sh.date, description: sh.support_type || "Support Service", support_item_code: sh.support_item_code || "", hours: parseFloat(hrs.toFixed(2)), rate: parseFloat(rate.toFixed(2)), amount: parseFloat((hrs * rate).toFixed(2)) };
     });
     const subtotal = line_items.reduce((a, l) => a + l.amount, 0);
+    const recipient = invoiceRecipientEmail(pShifts.map(sh => sh.date), pData.plan_coordinator_email || INVOICE_EMAIL_PREVIOUS);
     await base44.entities.Invoice.create({
       invoice_number: "INV-" + Date.now().toString().slice(-6),
       participant_name: participant,
       participant_id: pData.id || "",
       participant_ndis_number: pData.ndis_number || "",
       plan_manager_name: pData.plan_coordinator_name || "",
-      plan_manager_email: pData.plan_coordinator_email || "",
+      plan_manager_email: recipient,
       issue_date: new Date().toISOString().split("T")[0],
       status: "Sent",
       line_items,
@@ -224,7 +225,7 @@ table{width:100%;border-collapse:collapse;}thead tr{background:#1a2e4a;color:#ff
     setEmailingInvoice(participant);
     const html = buildInvoiceHTML(participant, pShifts, pData);
     await base44.integrations.Core.SendEmail({
-      to: INVOICE_EMAIL,
+      to: recipient,
       subject: `Invoice – ${participant} – Week ${wLabel}`,
       body: html,
     });
@@ -280,7 +281,7 @@ table{width:100%;border-collapse:collapse;}thead tr{background:#1a2e4a;color:#ff
                 ) : (
                   <Button size="sm" disabled={savingInvoice === participant || emailingInvoice === participant} onClick={() => saveAndEmail(participant, pShifts)} className="rounded-xl font-bold gap-2">
                     {(savingInvoice === participant || emailingInvoice === participant) ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
-                    Save & Email to {INVOICE_EMAIL}
+                    Save & Email to {invoiceRecipientEmail(pShifts.map(sh => sh.date), INVOICE_EMAIL_PREVIOUS)}
                   </Button>
                 )}
               </div>

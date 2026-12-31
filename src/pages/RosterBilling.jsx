@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { format, parseISO, startOfWeek, endOfWeek, addWeeks, subWeeks } from "date-fns";
 import { formatDate } from "@/lib/utils";
+import { invoiceRecipientEmail } from "@/utils/invoiceRecipient";
 
 // Returns the correct business entity config based on shift date vs ABN change date
 function getEntityForDate(shiftDate, config) {
@@ -201,7 +202,7 @@ table.totals{width:340px;border-collapse:collapse;}
   <div><b>Client:</b> ${participant}</div>
   <div><b>NDIS:</b> ${pData.ndis_number || "—"}</div>
 </div>
-${pData.plan_coordinator_email ? `<div class="gap"></div><div class="meta-section"><div><b>To:</b> ${pData.plan_coordinator_email}</div></div>` : ""}
+${(invoiceRecipientEmail(shifts.map(s => s.date), pData.plan_coordinator_email || "")) ? `<div class="gap"></div><div class="meta-section"><div><b>To:</b> ${invoiceRecipientEmail(shifts.map(s => s.date), pData.plan_coordinator_email || "")}</div></div>` : ""}
 <div class="gap"></div>
 
 <table class="data">
@@ -627,7 +628,7 @@ export default function RosterBilling() {
       participant_id: pData.id || "",
       participant_ndis_number: pData.ndis_number || "",
       plan_manager_name: pData.plan_coordinator_name || "",
-      plan_manager_email: pData.plan_coordinator_email || "",
+      plan_manager_email: invoiceRecipientEmail(pShifts.map(sh => sh.date), pData.plan_coordinator_email || ""),
       issue_date: new Date().toISOString().split("T")[0],
       status: "Draft",
       line_items,

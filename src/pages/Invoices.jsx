@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { invoiceRecipientEmail } from "@/utils/invoiceRecipient";
 
 const statusColor = {
   Draft: "bg-slate-100 text-slate-700",
@@ -81,7 +82,10 @@ export default function Invoices() {
         }
         return updated;
       });
-      return { ...prev, line_items: items };
+      const next = { ...prev, line_items: items };
+      // Recipient follows the shift dates: 21/12/2026 onward → Leapin, earlier → PlanHero
+      if (field === "date") next.plan_manager_email = invoiceRecipientEmail(items.map(l => l.date), prev.plan_manager_email);
+      return next;
     });
   };
 
