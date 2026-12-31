@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { NDIS_ITEMS } from "@/utils/ndisItems";
+import { ndisItemFor } from "@/utils/ndisItems";
 import NDISItemSelect from "@/components/NDISItemSelect";
 import FinanceNav from "@/components/FinanceNav";
 
@@ -73,8 +73,12 @@ function InvoiceTracker({ onReload }) {
         if (idx !== i) return line;
         const updated = { ...line, [field]: value };
         if (field === "support_item_code") {
-          const found = NDIS_ITEMS.find(n => n.code === value);
+          const found = ndisItemFor(value, updated.date || prev.issue_date);
           if (found) { updated.description = found.name; updated.rate = found.rate; updated.amount = parseFloat(((updated.hours || 0) * found.rate).toFixed(2)); }
+        }
+        if (field === "date" && updated.support_item_code) {
+          const found = ndisItemFor(updated.support_item_code, value);
+          if (found) { updated.rate = found.rate; updated.amount = parseFloat(((updated.hours || 0) * found.rate).toFixed(2)); }
         }
         if (field === "hours" || field === "rate") {
           updated.amount = parseFloat(((updated.hours || 0) * (updated.rate || 0)).toFixed(2));
@@ -295,7 +299,7 @@ function InvoiceTracker({ onReload }) {
                   <div key={i} className="p-4 bg-secondary rounded-2xl space-y-3">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div><Label className="text-[10px]">Date of Service</Label><Input type="date" value={line.date || ""} onChange={e => updateLine(i, "date", e.target.value)} className="h-9 text-sm" /></div>
-                      <div><Label className="text-[10px]">NDIS Support Item</Label><NDISItemSelect value={line.support_item_code} onSelect={n => updateLine(i, "support_item_code", n.code)} /></div>
+                      <div><Label className="text-[10px]">NDIS Support Item</Label><NDISItemSelect value={line.support_item_code} date={line.date || form.issue_date} onSelect={n => updateLine(i, "support_item_code", n.code)} /></div>
                       <div className="md:col-span-2"><Label className="text-[10px]">Description</Label><Input value={line.description} onChange={e => updateLine(i, "description", e.target.value)} className="h-9 text-sm" /></div>
                     </div>
                     <div className="grid grid-cols-3 gap-3 items-end">

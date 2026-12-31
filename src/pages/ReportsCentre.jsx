@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { NDIS_ITEMS } from "@/utils/ndisItems";
+import { ndisItemsForDate } from "@/utils/ndisItems";
 import { format, startOfWeek, addDays, parseISO, isSameDay, eachWeekOfInterval } from "date-fns";
 import { formatDate } from "@/lib/utils";
 
@@ -699,7 +699,8 @@ function ShiftNoteSummaryReport() {
 // ─── NDIS LINE ITEM LOOKUP ────────────────────────────────────────────────────
 function NDISLookup() {
   const [query, setQuery] = useState("");
-  const filtered = NDIS_ITEMS.filter(item =>
+  const items = ndisItemsForDate();
+  const filtered = items.filter(item =>
     !query || item.code.toLowerCase().includes(query.toLowerCase()) || item.name.toLowerCase().includes(query.toLowerCase())
   );
   return (

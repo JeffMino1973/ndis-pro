@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Printer, Plus, Trash2, Pencil } from "lucide-react";
-import { NDIS_ITEMS } from "@/utils/ndisItems";
+import { ndisItemFor, ndisRateFor } from "@/utils/ndisItems";
 import NDISItemSelect from "@/components/NDISItemSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,7 +43,7 @@ export default function ServiceAgreements() {
         if (idx !== i) return s;
         const updated = { ...s, [field]: value };
         if (field === "ndis_code") {
-          const found = NDIS_ITEMS.find((n) => n.code === value);
+          const found = ndisItemFor(value, prev.start_date);
           if (found) { updated.description = found.name; updated.rate = found.rate; updated.amount = parseFloat(((updated.hours || 1) * found.rate).toFixed(2)); }
         }
         if (field === "hours" || field === "rate") {
@@ -180,6 +180,7 @@ export default function ServiceAgreements() {
                         <Label className="text-[10px]">Support Item Code & Name</Label>
                         <NDISItemSelect
                           value={s.ndis_code}
+                          date={form.start_date}
                           onSelect={(n) => { updateService(i, "ndis_code", n.code); }}
                         />
                       </div>
@@ -231,12 +232,12 @@ function AgreementPreview({ agreement, onBack }) {
   const total = (agreement.services || []).reduce((a, s) => a + (Number(s.amount) || 0), 0);
 
   // Resolve rate and code from stored value or lookup from NDIS_ITEMS
-  const resolveItem = (s) => {
+  const resolveItem = (s, date) => {
     const code = s.ndis_code || s.support_item_code;
-    // 1. Try exact code lookup
+    // 1. Try exact code lookup for the agreement's date (rate depends on the price period)
     if (code) {
-      const found = NDIS_ITEMS.find(n => n.code === code);
-      if (found) return { code: found.code, rate: found.rate };
+      const rate = ndisRateFor(code, date);
+      if (rate != null) return { code, rate };
     }
     // 2. Use stored rate directly (avoids wrong description match across time variants)
     if (s.rate && Number(s.rate) > 0) return { code: code || "—", rate: Number(s.rate) };
@@ -321,7 +322,7 @@ function AgreementPreview({ agreement, onBack }) {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {(agreement.services || []).map((s, i) => {
-                    const { code, rate } = resolveItem(s);
+                    const { code, rate } = resolveItem(s, agreement.start_date);
                     return (
                       <tr key={i} className={i % 2 === 1 ? "bg-slate-50/30" : ""}>
                         <td className="p-4 font-mono text-xs font-bold text-blue-700">{code}</td>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Plus, Printer, Trash2, FileText, Pencil } from "lucide-react";
-import { NDIS_ITEMS } from "@/utils/ndisItems";
+import { ndisItemFor } from "@/utils/ndisItems";
 import NDISItemSelect from "@/components/NDISItemSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,8 +61,12 @@ export default function Quotes() {
         if (idx !== i) return line;
         const updated = { ...line, [field]: value };
         if (field === "support_item_code") {
-          const found = NDIS_ITEMS.find((n) => n.code === value);
+          const found = ndisItemFor(value, updated.date || prev.issue_date);
           if (found) { updated.description = found.name; updated.rate = found.rate; updated.amount = parseFloat(((updated.hours || 0) * found.rate).toFixed(2)); }
+        }
+        if (field === "date" && updated.support_item_code) {
+          const found = ndisItemFor(updated.support_item_code, value);
+          if (found) { updated.rate = found.rate; updated.amount = parseFloat(((updated.hours || 0) * found.rate).toFixed(2)); }
         }
         if (field === "hours" || field === "rate") {
           updated.amount = parseFloat(((updated.hours || 0) * (updated.rate || 0)).toFixed(2));
@@ -244,7 +248,7 @@ export default function Quotes() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div>
                         <Label className="text-[10px]">NDIS Support Item</Label>
-                        <NDISItemSelect value={line.support_item_code} onSelect={(n) => updateLine(i, "support_item_code", n.code)} />
+                        <NDISItemSelect value={line.support_item_code} date={line.date || form.issue_date} onSelect={(n) => updateLine(i, "support_item_code", n.code)} />
                       </div>
                       <div>
                         <Label className="text-[10px]">Description</Label>

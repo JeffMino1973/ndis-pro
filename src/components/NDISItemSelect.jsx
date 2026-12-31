@@ -1,22 +1,25 @@
 import { useState, useRef, useEffect } from "react";
-import { NDIS_ITEMS } from "@/utils/ndisItems";
+import { NDIS_ITEMS_BY_CODE, ndisItemsForDate } from "@/utils/ndisItems";
 import { Search, ChevronDown } from "lucide-react";
 
-export default function NDISItemSelect({ value, onSelect, placeholder = "Search NDIS item..." }) {
+export default function NDISItemSelect({ value, onSelect, placeholder = "Search NDIS item...", date }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const containerRef = useRef(null);
 
+  // Items and rates applicable to the date this line relates to
+  const items = ndisItemsForDate(date);
+
   const filtered = search.length > 0
-    ? NDIS_ITEMS.filter(
+    ? items.filter(
         (n) =>
           n.code.toLowerCase().includes(search.toLowerCase()) ||
           n.name.toLowerCase().includes(search.toLowerCase()) ||
           n.category.toLowerCase().includes(search.toLowerCase())
       )
-    : NDIS_ITEMS;
+    : items;
 
-  const selected = value ? NDIS_ITEMS.find((n) => n.code === value) : null;
+  const selected = value ? NDIS_ITEMS_BY_CODE[value] : null;
 
   useEffect(() => {
     const handleClick = (e) => {

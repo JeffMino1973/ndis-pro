@@ -12,6 +12,7 @@ import { calcPayPeriodDeductions, TAX_STATUS_LABELS } from "@/utils/taxCalc";
 import EmailMergeDialog, { buildPayslipMergeData } from "@/components/EmailMergeDialog";
 import { generatePayslipHTML } from "@/utils/generateDocumentHTML";
 import { formatDate } from "@/lib/utils";
+import { ndisItemsForDate, ndisItemFor } from "@/utils/ndisItems";
 
 const PRINT_STYLES = `
 @media print {
@@ -34,19 +35,16 @@ const PRINT_STYLES = `
 
 // Remove old local tax functions — now using utils/taxCalc.js
 
-const NDIS_ITEMS = [
-  { code: "01_801_0138_1_1", description: "Support Independent Living", rate: 73.58 },
-  { code: "01_004_0107_1_1", description: "Assistance with Personal Domestic Activities", rate: 61.16 },
-  { code: "04_103_0125_6_1", description: "Access Community Social and Rec Activ - Standard - Weekday Daytime", rate: 73.58 },
-];
-
-const EMPTY_LINE = () => ({
-  id: crypto.randomUUID(),
-  date: "", time: "",
-  item_code: "04_103_0125_6_1",
-  description: "Access Community Social and Rec Activ - Standard - Weekday Daytime",
-  unit_price: 73.58, qty: 1,
-});
+const EMPTY_LINE = () => {
+  const item = ndisItemFor("04_104_0125_6_1") || ndisItemsForDate()[0];
+  return {
+    id: crypto.randomUUID(),
+    date: "", time: "",
+    item_code: item?.code || "",
+    description: item?.name || "",
+    unit_price: item?.rate || 0, qty: 1,
+  };
+};
 
 
 
@@ -89,8 +87,12 @@ export default function Payslips() {
       if (l.id !== id) return l;
       const updated = { ...l, [field]: value };
       if (field === "item_code") {
-        const item = NDIS_ITEMS.find(i => i.code === value);
-        if (item) { updated.description = item.description; updated.unit_price = item.rate; }
+        const item = ndisItemFor(value, updated.date);
+        if (item) { updated.description = item.name; updated.unit_price = item.rate; }
+      }
+      if (field === "date" && updated.item_code) {
+        const item = ndisItemFor(updated.item_code, value);
+        if (item) { updated.unit_price = item.rate; }
       }
       return updated;
     }));
@@ -363,7 +365,7 @@ export default function Payslips() {
                 <Select value={l.item_code} onValueChange={v => updateLine(l.id, "item_code", v)}>
                   <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {NDIS_ITEMS.map(i => <SelectItem key={i.code} value={i.code}><span className="font-mono text-xs">{i.code}</span></SelectItem>)}
+                    {ndisItemsForDate(l.date).map(i => <SelectItem key={i.code} value={i.code}><span className="font-mono text-xs">{i.code}</span></SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Input value={l.description} onChange={e => updateLine(l.id, "description", e.target.value)} className="text-xs h-8" />

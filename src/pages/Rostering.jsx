@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { format, startOfWeek, addDays, addWeeks, subWeeks, isSameDay, parseISO, startOfMonth, endOfMonth, addMonths, subMonths, eachDayOfInterval } from "date-fns";
-import { NDIS_ITEMS } from "@/utils/ndisItems";
+import { ndisItemsForDate, ndisItemFor, ndisRateFor } from "@/utils/ndisItems";
 import ShiftNoteReminder from "@/components/rostering/ShiftNoteReminder";
 import { formatDate } from "@/lib/utils";
 
@@ -174,16 +174,23 @@ export default function Rostering() {
     if (!copySource) return;
     setCopying(true);
     const base = { participant_name: copySource.participant_name, staff_name: copySource.staff_name, start_time: copySource.start_time, end_time: copySource.end_time, support_type: copySource.support_type || "", support_item_code: copySource.support_item_code || "", hourly_rate: copySource.hourly_rate || 0, hours: copySource.hours || 0, amount: copySource.amount || 0, program_type: copySource.program_type || "Life Skills Program", status: "Scheduled", notes: copySource.notes || "" };
+    // Re-price the copied shift for its new date (handles the 01/01/2027 price change)
+    const buildForDate = (dateStr) => {
+      const rate = copySource.support_item_code ? ndisRateFor(copySource.support_item_code, dateStr) : null;
+      const hourly = rate != null ? rate : (copySource.hourly_rate || 0);
+      const hrs = copySource.hours || 0;
+      return { ...base, date: dateStr, hourly_rate: hourly, amount: hrs > 0 ? Math.round(hrs * hourly * 100) / 100 : copySource.amount };
+    };
     if (copyMode === "date") {
-      await base44.entities.Shift.create({ ...base, date: copyDate });
+      await base44.entities.Shift.create(buildForDate(copyDate));
     } else if (copyMode === "nextweek") {
       const next = addDays(parseISO(copySource.date), 7);
-      await base44.entities.Shift.create({ ...base, date: format(next, "yyyy-MM-dd") });
+      await base44.entities.Shift.create(buildForDate(format(next, "yyyy-MM-dd")));
     } else if (copyMode === "recurring") {
       const creates = [];
       for (let w = 1; w <= recurWeeks; w++) {
         const d = addDays(parseISO(copySource.date), w * 7);
-        creates.push(base44.entities.Shift.create({ ...base, date: format(d, "yyyy-MM-dd") }));
+        creates.push(base44.entities.Shift.create(buildForDate(format(d, "yyyy-MM-dd"))));
       }
       await Promise.all(creates);
     }
@@ -200,13 +207,13 @@ export default function Rostering() {
   const runBulkUpdate = async () => {
     setBulkUpdating(true);
     setBulkResult(null);
-    const ndisMap = Object.fromEntries(NDIS_ITEMS.map(i => [i.code, i]));
     let updated = 0;
-    let skipped = 0;
-    const updates = shifts
-      .filter(s => s.support_item_code && ndisMap[s.support_item_code])
+    // Only shifts dated 01/01/2027 or later are touched — earlier records are never altered.
+    const target = shifts.filter(s => s.date && s.date >= "2027-01-01");
+    const updates = target
+      .filter(s => s.support_item_code && ndisItemFor(s.support_item_code, s.date))
       .map(s => {
-        const item = ndisMap[s.support_item_code];
+        const item = ndisItemFor(s.support_item_code, s.date);
         const hrs = (() => {
           if (!s.start_time || !s.end_time) return s.hours || 0;
           const [sh, sm] = s.start_time.split(":").map(Number);
@@ -221,7 +228,7 @@ export default function Rostering() {
           amount,
         }).then(() => updated++);
       });
-    skipped = shifts.filter(s => !s.support_item_code || !ndisMap[s.support_item_code]).length;
+    const skipped = target.length - updates.length;
     await Promise.all(updates);
     setBulkUpdating(false);
     setBulkResult({ updated, skipped });
@@ -457,7 +464,18 @@ export default function Rostering() {
               </div>
               <div>
                 <Label>Date</Label>
-                <Input type="date" value={form.date} onChange={e => update("date", e.target.value)} />
+                <Input type="date" value={form.date} onChange={e => {
+                  const v = e.target.value;
+                  setForm(p => {
+                    const next = { ...p, date: v };
+                    // Refresh the rate for the chosen item when the shift moves into a new price period
+                    if (p.support_item_code) {
+                      const rate = ndisRateFor(p.support_item_code, v);
+                      if (rate != null) next.hourly_rate = rate;
+                    }
+                    return next;
+                  });
+                }} />
               </div>
               <div>
                 <Label>Program Type</Label>
@@ -473,14 +491,14 @@ export default function Rostering() {
               <div>
                 <Label>Support Item Code</Label>
                 <Select value={form.support_item_code} onValueChange={(v) => {
-                  const item = NDIS_ITEMS.find(i => i.code === v);
+                  const item = ndisItemFor(v, form.date);
                   setForm(p => ({ ...p, support_item_code: v, support_type: item ? item.name : p.support_type, hourly_rate: item ? item.rate : p.hourly_rate }));
                 }}>
                   <SelectTrigger><SelectValue placeholder="Select item code..." /></SelectTrigger>
                   <SelectContent>
-                    {NDIS_ITEMS.map(i => (
+                    {ndisItemsForDate(form.date).map(i => (
                       <SelectItem key={i.code} value={i.code}>
-                        <span className="font-mono text-xs">{i.code}</span> — {i.name}
+                        <span className="font-mono text-xs">{i.code}</span> — {i.name} (${i.rate.toFixed(2)})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -521,16 +539,16 @@ export default function Rostering() {
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 space-y-2">
               <p className="font-black">What this does:</p>
               <ul className="list-disc list-inside space-y-1 text-xs">
-                <li>Reads the item code on every shift</li>
-                <li>Sets the correct hourly rate from NDIS price guide</li>
+                <li>Reads the item code on every shift dated 01/01/2027 or later</li>
+                <li>Sets the correct hourly rate from the 2027 NDIS price guide</li>
                 <li>Sets the support type description to match the code</li>
                 <li>Recalculates hours and total amount</li>
-                <li>Invoices &amp; payslips will auto-reflect the updated figures</li>
+                <li>Shifts before 01/01/2027 are never altered</li>
               </ul>
             </div>
             <div className="bg-secondary rounded-xl p-3 text-xs space-y-1">
-              <p className="font-black text-foreground mb-2">Current NDIS rates:</p>
-              {NDIS_ITEMS.map(i => (
+              <p className="font-black text-foreground mb-2">NDIS rates from 01/01/2027:</p>
+              {ndisItemsForDate("2027-01-01").map(i => (
                 <div key={i.code} className="flex justify-between">
                   <span className="text-muted-foreground font-mono">{i.code}</span>
                   <span className="font-bold text-foreground">${i.rate.toFixed(2)}/hr</span>
@@ -542,7 +560,7 @@ export default function Rostering() {
                 <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
                 <div className="text-sm">
                   <p className="font-black text-emerald-800">Update complete!</p>
-                  <p className="text-emerald-700">{bulkResult.updated} shifts updated · {bulkResult.skipped} skipped (no item code)</p>
+                  <p className="text-emerald-700">{bulkResult.updated} shifts updated · {bulkResult.skipped} skipped (no valid code for the date)</p>
                 </div>
               </div>
             )}

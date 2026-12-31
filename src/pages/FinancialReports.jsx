@@ -5,7 +5,7 @@ import { Printer, RefreshCw, TrendingUp, DollarSign, FileText, Users, Calendar, 
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { NDIS_ITEMS, NDIS_ITEMS_BY_CODE } from "@/utils/ndisItems";
+import { NDIS_ITEMS_BY_CODE, ndisRateFor } from "@/utils/ndisItems";
 import { calcPayPeriodDeductions, TAX_STATUS_LABELS } from "@/utils/taxCalc";
 import FinanceNav from "@/components/FinanceNav";
 import { formatDate } from "@/lib/utils";
@@ -24,8 +24,9 @@ function fmt(n) { return `$${(n || 0).toFixed(2)}`; }
 // Resolves the hourly rate: uses shift's stored rate first, falls back to NDIS catalogue
 function resolveRate(shift) {
   if (shift.hourly_rate && shift.hourly_rate > 0) return shift.hourly_rate;
-  const item = shift.support_item_code ? NDIS_ITEMS_BY_CODE[shift.support_item_code] : null;
-  return item ? item.rate : 0;
+  // Rate from the price arrangement that applied on the shift's date
+  const rate = shift.support_item_code ? ndisRateFor(shift.support_item_code, shift.date) : null;
+  return rate != null ? rate : 0;
 }
 
 function shiftHours(s) {
@@ -232,9 +233,16 @@ export default function FinancialReports() {
       const catalogueItem = code !== "No Code" ? NDIS_ITEMS_BY_CODE[code] : null;
       if (!map[code]) map[code] = {
         desc: catalogueItem?.name || s.support_type || code,
-        ndisRate: catalogueItem?.rate || s.hourly_rate || 0,
+        ndisRate: 0,
+        _latestDate: "",
         shifts: 0, hours: 0, revenue: 0
       };
+      // Reference rate follows the price arrangement for the latest shift date
+      if (s.date && s.date >= map[code]._latestDate) {
+        const rate = code !== "No Code" ? ndisRateFor(code, s.date) : null;
+        map[code]._latestDate = s.date;
+        map[code].ndisRate = rate != null ? rate : (s.hourly_rate || 0);
+      }
       map[code].shifts++;
       map[code].hours += shiftHours(s);
       map[code].revenue += shiftAmount(s);
