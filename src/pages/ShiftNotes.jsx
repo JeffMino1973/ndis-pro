@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { format, parseISO } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { Plus, ClipboardList, Loader2, ChevronDown, ChevronUp, FileText, ExternalLink } from "lucide-react";
+import { Plus, ClipboardList, Loader2, ChevronDown, ChevronUp, FileText, ExternalLink, BarChart3 } from "lucide-react";
+import { Link } from "react-router-dom";
 import ShiftNoteTemplatePicker from "@/components/shiftnotes/ShiftNoteTemplatePicker";
 import ShiftNoteWorkbook from "@/components/shiftnotes/ShiftNoteWorkbook";
 import { getDayOfWeek, SHIFT_NOTE_TEMPLATES } from "@/utils/shiftNoteTemplates";
@@ -141,9 +142,17 @@ export default function ShiftNotes() {
           </div>
         </div>
         {!showPicker && (
-          <Button onClick={() => setShowPicker(true)} className="rounded-xl font-bold gap-2">
-            <Plus size={16} /> New Shift Note
-          </Button>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/shift-note-reports"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-xl border border-input bg-background hover:bg-accent text-sm font-bold"
+            >
+              <BarChart3 size={16} /> Reports
+            </Link>
+            <Button onClick={() => setShowPicker(true)} className="rounded-xl font-bold gap-2">
+              <Plus size={16} /> New Shift Note
+            </Button>
+          </div>
         )}
       </div>
 

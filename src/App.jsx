@@ -55,6 +55,7 @@ import RosterBilling from './pages/RosterBilling';
 import WeeklyTasks from './pages/WeeklyTasks';
 import FinancialReports from './pages/FinancialReports';
 import ShiftNotes from './pages/ShiftNotes';
+import ShiftNoteReports from './pages/ShiftNoteReports';
 import GoogleDrive from './pages/GoogleDrive';
 import Gmail from './pages/Gmail';
 import StaffTraining from './pages/StaffTraining';
@@ -125,6 +126,7 @@ const AuthenticatedApp = () => {
       <Route path="/weekly-tasks" element={<WeeklyTasks />} />
       <Route path="/financial-reports" element={<FinancialReports />} />
       <Route path="/shift-notes" element={<ShiftNotes />} />
+      <Route path="/shift-note-reports" element={<ShiftNoteReports />} />
       <Route path="/google-drive" element={<GoogleDrive />} />
       <Route path="/gmail" element={<Gmail />} />
       <Route path="/staff-training" element={<StaffTraining />} />
