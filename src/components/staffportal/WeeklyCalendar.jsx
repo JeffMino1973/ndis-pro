@@ -5,7 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import ShiftNoteTemplatePicker from "@/components/shiftnotes/ShiftNoteTemplatePicker";
 import ShiftNoteWorkbook from "@/components/shiftnotes/ShiftNoteWorkbook";
-import { getTemplateForShift } from "@/utils/shiftNoteTemplates";
+import { getTemplateForShift, SHIFT_NOTE_TEMPLATES } from "@/utils/shiftNoteTemplates";
 
 const STATUS_STYLE = {
   Scheduled:  { dot: "bg-blue-400",    badge: "bg-blue-100 text-blue-700" },
@@ -44,7 +44,12 @@ function getDayOfWeek(dateStr) {
 }
 
 // ── Compact shift card (in the calendar grid) ──
-function ShiftCard({ shift, pendingParticipants, hasNote, onClick }) {
+// Blank notes auto-attached to shifts start as "Draft" — only a completed note counts as done
+function isNoteCompleted(note) {
+  return !!note && note.status !== "Draft";
+}
+
+function ShiftCard({ shift, pendingParticipants, hasNote, noteStatus, onClick }) {
   const style = STATUS_STYLE[shift.status] || { dot: "bg-slate-400", badge: "bg-slate-100 text-slate-600" };
   const isPending = pendingParticipants.has(shift.participant_name);
   const progBadge = PROGRAM_BADGE[shift.program_type] || "bg-slate-100 text-slate-600";
@@ -80,7 +85,13 @@ function ShiftCard({ shift, pendingParticipants, hasNote, onClick }) {
             <span className="line-clamp-2 italic">{shift.notes}</span>
           </div>
         )}
-        {hasNote && (
+        {hasNote && noteStatus === "Draft" && (
+          <div className="flex items-center gap-1 text-[9px] font-black text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-1.5 py-1 mt-1 w-full min-w-0 overflow-hidden">
+            <ClipboardList size={10} className="shrink-0" />
+            <span className="truncate">Shift note to complete</span>
+          </div>
+        )}
+        {hasNote && noteStatus !== "Draft" && (
           <div className="flex items-center gap-1 text-[9px] font-black text-primary bg-primary/5 border border-primary/20 rounded-lg px-1.5 py-1 mt-1 w-full min-w-0 overflow-hidden">
             <ClipboardList size={10} className="shrink-0" />
             <span className="truncate">Shift note completed</span>
@@ -127,6 +138,7 @@ function DayColumn({ day, shifts, pendingParticipants, shiftNotes, onShiftClick 
               shift={s}
               pendingParticipants={pendingParticipants}
               hasNote={!!matchShiftNote(s, shiftNotes)}
+              noteStatus={matchShiftNote(s, shiftNotes)?.status}
               onClick={() => onShiftClick(s)}
             />
           ))
@@ -178,7 +190,11 @@ function ShiftDetailModal({ shift, shiftNote, staffMembers, participants, onClos
 
   const openWorkbook = () => {
     const tpl = shiftNote
-      ? { url: shiftNote.template_url, label: shiftNote.template_label }
+      ? {
+          url: shiftNote.template_url,
+          label: shiftNote.template_label,
+          workbookKey: SHIFT_NOTE_TEMPLATES.find(t => t.id === shiftNote.template_id)?.workbookKey,
+        }
       : workbookTpl;
     if (tpl?.url) {
       setWorkbookTpl(tpl);
@@ -188,11 +204,16 @@ function ShiftDetailModal({ shift, shiftNote, staffMembers, participants, onClos
 
   // ── Full-screen workbook mode ──
   if (mode === "workbook" && (workbookTpl?.url || shiftNote?.template_url)) {
-    const tpl = workbookTpl || { url: shiftNote.template_url, label: shiftNote.template_label };
+    const tpl = workbookTpl || {
+      url: shiftNote.template_url,
+      label: shiftNote.template_label,
+      workbookKey: SHIFT_NOTE_TEMPLATES.find(t => t.id === shiftNote.template_id)?.workbookKey,
+    };
     return (
       <ShiftNoteWorkbook
         templateUrl={tpl.url}
         templateLabel={tpl.label}
+        workbookKey={tpl.workbookKey}
         shiftInfo={shift}
         status={shiftNote?.status}
         onClose={() => { setMode("detail"); setWorkbookTpl(null); }}
@@ -388,7 +409,7 @@ export default function WeeklyCalendar({ shifts }) {
   const totalShifts = weekShifts.length;
   const completedShifts = weekShifts.filter(s => s.status === "Completed").length;
   const pendingCount = pending.length;
-  const notesCount = weekShifts.filter(s => matchShiftNote(s, shiftNotes)).length;
+  const notesCount = weekShifts.filter(s => isNoteCompleted(matchShiftNote(s, shiftNotes))).length;
 
   const selectedNote = selectedShift ? matchShiftNote(selectedShift, shiftNotes) : null;
 

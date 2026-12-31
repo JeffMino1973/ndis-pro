@@ -11,6 +11,7 @@ import { formatDate } from "@/lib/utils";
 import { LOGO_URL } from "@/utils/brandLogo";
 
 import { invoiceRecipientEmail, INVOICE_EMAIL_PREVIOUS } from "@/utils/invoiceRecipient";
+import { attachBlankShiftNotes } from "@/utils/attachShiftNotes";
 
 function calcHours(start, end) {
   if (!start || !end) return 0;
@@ -46,7 +47,9 @@ function Step1Roster({ weekStart, shifts, participants, staff, onShiftAdded, don
 
   const save = async () => {
     setSaving(true);
-    await base44.entities.Shift.create(form);
+    const created = await base44.entities.Shift.create(form);
+    // Attach a blank shift note to the new rostered shift (2027 workbooks)
+    attachBlankShiftNotes([created]).catch(() => {});
     setSaving(false);
     onShiftAdded();
   };

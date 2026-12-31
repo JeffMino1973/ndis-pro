@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Plus, ClipboardList, Loader2, ChevronDown, ChevronUp, FileText, ExternalLink } from "lucide-react";
 import ShiftNoteTemplatePicker from "@/components/shiftnotes/ShiftNoteTemplatePicker";
 import ShiftNoteWorkbook from "@/components/shiftnotes/ShiftNoteWorkbook";
-import { getDayOfWeek } from "@/utils/shiftNoteTemplates";
+import { getDayOfWeek, SHIFT_NOTE_TEMPLATES } from "@/utils/shiftNoteTemplates";
 import { formatDate } from "@/lib/utils";
+import { attachBlankShiftNotes } from "@/utils/attachShiftNotes";
 
 const DAY_COLORS = {
   Monday: "bg-blue-100 text-blue-700",
@@ -40,10 +41,18 @@ export default function ShiftNotes() {
         base44.entities.Shift.list("-date", 500),
       ]);
       setUser(me);
-      setNotes(allNotes);
       setStaffMembers(allStaff);
       setParticipants(allParticipants);
       setAllShifts(shifts);
+      // Attach a blank shift note (2027 workbook) to every rostered shift that doesn't have one yet
+      let notes = allNotes;
+      try {
+        const created = await attachBlankShiftNotes(shifts);
+        if (created > 0) notes = await base44.entities.ShiftNote.list("-shift_date");
+      } catch {
+        /* keep existing notes if attaching fails */
+      }
+      setNotes(notes);
       setLoading(false);
     }
     load();
@@ -91,8 +100,9 @@ export default function ShiftNotes() {
     setActiveWorkbookNote({
       template_url: tpl.url,
       template_label: tpl.label,
+      workbookKey: tpl.workbookKey,
       shiftInfo: shift,
-      status: "Submitted",
+      status: "Draft",
     });
   };
 
@@ -106,6 +116,7 @@ export default function ShiftNotes() {
   const openNoteWorkbook = (note) => {
     setActiveWorkbookNote({
       ...note,
+      workbookKey: SHIFT_NOTE_TEMPLATES.find(t => t.id === note.template_id)?.workbookKey,
       shiftInfo: { participant_name: note.participant_name, date: note.shift_date, staff_name: note.staff_name },
     });
   };
@@ -126,7 +137,7 @@ export default function ShiftNotes() {
           </div>
           <div>
             <h2 className="text-2xl font-black tracking-tight">Shift Notes & Checklists</h2>
-            <p className="text-sm text-muted-foreground">Life Skills · Community Programs · Domestic Skills · Weekly Shopping</p>
+            <p className="text-sm text-muted-foreground">2027 workbooks · a blank note is attached to every rostered shift</p>
           </div>
         </div>
         {!showPicker && (
@@ -224,6 +235,7 @@ export default function ShiftNotes() {
         <ShiftNoteWorkbook
           templateUrl={activeWorkbookNote.template_url}
           templateLabel={activeWorkbookNote.template_label}
+          workbookKey={activeWorkbookNote.workbookKey}
           shiftInfo={activeWorkbookNote.shiftInfo}
           status={activeWorkbookNote.status}
           onClose={() => setActiveWorkbookNote(null)}

@@ -5,10 +5,14 @@ import { AlertCircle, CheckCircle2, ExternalLink, ChevronDown, ChevronUp } from 
 import { getTemplateForShift, getDayOfWeek } from "@/utils/shiftNoteTemplates";
 
 function matchShiftNote(shift, notes) {
+  // Blank notes auto-attached to shifts start as "Draft" — only a completed
+  // note counts as done.
   return notes.find(n =>
-    n.shift_id === shift.id ||
-    (n.shift_date === shift.date &&
-      (n.staff_name || "").toLowerCase().trim() === (shift.staff_name || "").toLowerCase().trim())
+    n.status !== "Draft" && (
+      n.shift_id === shift.id ||
+      (n.shift_date === shift.date &&
+        (n.staff_name || "").toLowerCase().trim() === (shift.staff_name || "").toLowerCase().trim())
+    )
   );
 }
 

@@ -1,17 +1,38 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { X, FileText, Printer, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { workbookStorageKey, hydrateWorkbookStore, syncWorkbookStore } from "@/utils/shiftNoteRecords";
 
 // Full-screen shift note workbook viewer.
 // The template HTML files are hosted on media.base44.com and some browsers
 // treat them as downloads when loaded directly in an iframe src. To avoid that
 // (and the "stuck loading spinner" that follows), we fetch the HTML as text
 // and render it via a blob URL so it always loads inside the iframe.
-export default function ShiftNoteWorkbook({ templateUrl, templateLabel, shiftInfo, onClose, onComplete, status }) {
+//
+// The workbook keeps its records in the browser's localStorage (shared with
+// this page because the blob iframe is same-origin). Before opening we load
+// any records already saved in the database into that store, and every change
+// the workbook saves is pushed back to the ShiftNoteRecord entity.
+export default function ShiftNoteWorkbook({ templateUrl, templateLabel, workbookKey, shiftInfo, onClose, onComplete, status }) {
   const iframeRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [blobUrl, setBlobUrl] = useState(null);
+  const [syncState, setSyncState] = useState("idle");
+  const knownRef = useRef({});
+  const syncTimer = useRef(null);
+  const storageKey = workbookKey ? workbookStorageKey(workbookKey) : null;
+
+  const runSync = useCallback(async () => {
+    if (!storageKey) return;
+    setSyncState("syncing");
+    try {
+      await syncWorkbookStore(workbookKey, templateLabel, knownRef.current);
+      setSyncState("saved");
+    } catch {
+      setSyncState("error");
+    }
+  }, [storageKey, workbookKey, templateLabel]);
 
   useEffect(() => {
     let revoked = false;
@@ -19,6 +40,14 @@ export default function ShiftNoteWorkbook({ templateUrl, templateLabel, shiftInf
 
     async function loadTemplate() {
       try {
+        // Bring in records already saved in the database before the workbook opens
+        if (storageKey) {
+          try {
+            knownRef.current = await hydrateWorkbookStore(workbookKey);
+          } catch {
+            /* database unavailable — workbook still works on local records */
+          }
+        }
         const res = await fetch(templateUrl);
         if (!res.ok) throw new Error(`Failed to fetch (${res.status})`);
         const html = await res.text();
@@ -36,7 +65,31 @@ export default function ShiftNoteWorkbook({ templateUrl, templateLabel, shiftInf
       revoked = true;
       if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
-  }, [templateUrl]);
+  }, [templateUrl, storageKey, workbookKey]);
+
+  // The workbook writes to localStorage in the iframe — a same-origin storage
+  // event fires here on every save, so we push the records to the database.
+  useEffect(() => {
+    if (!storageKey) return;
+    const onStorage = (e) => {
+      if (e.key !== storageKey) return;
+      clearTimeout(syncTimer.current);
+      syncTimer.current = setTimeout(() => { runSync(); }, 700);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      clearTimeout(syncTimer.current);
+    };
+  }, [storageKey, runSync]);
+
+  const handleClose = async () => {
+    clearTimeout(syncTimer.current);
+    if (storageKey) {
+      try { await runSync(); } catch { /* ignore */ }
+    }
+    onClose();
+  };
 
   const handlePrint = () => {
     try {
@@ -65,6 +118,15 @@ export default function ShiftNoteWorkbook({ templateUrl, templateLabel, shiftInf
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
+          {storageKey && syncState !== "idle" && (
+            <span className={`text-[10px] font-bold px-2 py-1 rounded-full mr-1 ${
+              syncState === "saved" ? "bg-emerald-100 text-emerald-700" :
+              syncState === "error" ? "bg-rose-100 text-rose-700" :
+              "bg-slate-100 text-slate-600"
+            }`}>
+              {syncState === "saved" ? "Saved to database" : syncState === "error" ? "Not saved to database" : "Saving…"}
+            </span>
+          )}
           {status && (
             <span className={`text-[10px] font-black px-2 py-1 rounded-full mr-1 ${
               status === "Submitted" ? "bg-blue-100 text-blue-700" :
@@ -80,7 +142,7 @@ export default function ShiftNoteWorkbook({ templateUrl, templateLabel, shiftInf
               <CheckCircle2 size={14} /> Mark Reviewed
             </Button>
           )}
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition">
+          <button onClick={handleClose} className="p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition">
             <X size={18} />
           </button>
         </div>

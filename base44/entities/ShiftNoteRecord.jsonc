@@ -1,0 +1,104 @@
+{
+  "name": "ShiftNoteRecord",
+  "type": "object",
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "title": "Workbook Record ID"
+    },
+    "template_key": {
+      "type": "string",
+      "title": "Workbook Key"
+    },
+    "template_label": {
+      "type": "string",
+      "title": "Workbook"
+    },
+    "shift_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Shift Date"
+    },
+    "worker": {
+      "type": "string",
+      "title": "Worker"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "draft",
+        "final",
+        "void"
+      ],
+      "default": "draft",
+      "enumColors": [
+        "gray",
+        "green",
+        "red"
+      ]
+    },
+    "version": {
+      "type": "number",
+      "title": "Revision",
+      "default": 0
+    },
+    "data": {
+      "type": "string",
+      "title": "Full Record (JSON)"
+    }
+  },
+  "required": [
+    "record_id",
+    "template_key"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

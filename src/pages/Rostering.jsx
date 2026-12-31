@@ -11,6 +11,7 @@ import { format, startOfWeek, addDays, addWeeks, subWeeks, isSameDay, parseISO, 
 import { ndisItemsForDate, ndisItemFor, ndisRateFor } from "@/utils/ndisItems";
 import ShiftNoteReminder from "@/components/rostering/ShiftNoteReminder";
 import { formatDate } from "@/lib/utils";
+import { attachBlankShiftNotes } from "@/utils/attachShiftNotes";
 
 const STATUS_COLORS = {
   Scheduled: "bg-blue-100 text-blue-700",
@@ -146,7 +147,9 @@ export default function Rostering() {
     if (editingId) {
       await base44.entities.Shift.update(editingId, form);
     } else {
-      await base44.entities.Shift.create(form);
+      const created = await base44.entities.Shift.create(form);
+      // Attach a blank shift note to the new rostered shift (2027 workbooks)
+      attachBlankShiftNotes([created]).catch(() => {});
     }
     setShowForm(false);
     setEditingId(null);
@@ -182,17 +185,20 @@ export default function Rostering() {
       return { ...base, date: dateStr, hourly_rate: hourly, amount: hrs > 0 ? Math.round(hrs * hourly * 100) / 100 : copySource.amount };
     };
     if (copyMode === "date") {
-      await base44.entities.Shift.create(buildForDate(copyDate));
+      const created = await base44.entities.Shift.create(buildForDate(copyDate));
+      attachBlankShiftNotes([created]).catch(() => {});
     } else if (copyMode === "nextweek") {
       const next = addDays(parseISO(copySource.date), 7);
-      await base44.entities.Shift.create(buildForDate(format(next, "yyyy-MM-dd")));
+      const created = await base44.entities.Shift.create(buildForDate(format(next, "yyyy-MM-dd")));
+      attachBlankShiftNotes([created]).catch(() => {});
     } else if (copyMode === "recurring") {
       const creates = [];
       for (let w = 1; w <= recurWeeks; w++) {
         const d = addDays(parseISO(copySource.date), w * 7);
         creates.push(base44.entities.Shift.create(buildForDate(format(d, "yyyy-MM-dd"))));
       }
-      await Promise.all(creates);
+      const created = await Promise.all(creates);
+      attachBlankShiftNotes(created).catch(() => {});
     }
     setCopying(false);
     setShowCopyDialog(false);
