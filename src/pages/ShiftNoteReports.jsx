@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
-import { BarChart3, RefreshCw, Loader2, ClipboardList, CheckCircle2, Clock, TrendingUp, AlertTriangle } from "lucide-react";
+import { BarChart3, RefreshCw, Loader2, ClipboardList, CheckCircle2, Clock, TrendingUp, AlertTriangle, Printer, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SHIFT_NOTE_TEMPLATES } from "@/utils/shiftNoteTemplates";
@@ -9,6 +9,7 @@ import TrendChart from "@/components/shiftnotereports/TrendChart";
 import SimpleBarChart from "@/components/shiftnotereports/SimpleBarChart";
 import DistributionCard from "@/components/shiftnotereports/DistributionCard";
 import { formatDate } from "@/lib/utils";
+import { buildShiftNoteReportHTML, exportShiftNoteRecordsCSV } from "@/utils/shiftNoteReportExport";
 
 async function loadAllRecords() {
   let items = [];
@@ -76,6 +77,21 @@ export default function ShiftNoteReports() {
 
   const report = useMemo(() => buildShiftNoteReport(filtered), [filtered]);
 
+  const handlePrint = () => {
+    const html = buildShiftNoteReportHTML(report, {
+      workbook: workbookFilter === "all"
+        ? "All workbooks"
+        : SHIFT_NOTE_TEMPLATES.find((t) => t.workbookKey === workbookFilter)?.label,
+      status: statusFilter === "all" ? "All statuses" : STATUS_LABEL[statusFilter] || statusFilter,
+    });
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(html);
+    w.document.close();
+  };
+
+  const handleExport = () => exportShiftNoteRecordsCSV(filtered);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -89,9 +105,26 @@ export default function ShiftNoteReports() {
             <p className="text-sm text-muted-foreground">Trends from saved 2027 shift note workbooks</p>
           </div>
         </div>
-        <Button variant="outline" onClick={load} className="gap-2 rounded-xl" disabled={loading}>
-          {loading ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Refresh
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            className="gap-2 rounded-xl"
+            disabled={loading || filtered.length === 0}
+          >
+            <Download size={15} /> Export CSV
+          </Button>
+          <Button
+            onClick={handlePrint}
+            className="gap-2 rounded-xl font-bold"
+            disabled={loading || filtered.length === 0}
+          >
+            <Printer size={15} /> Print / PDF
+          </Button>
+          <Button variant="outline" onClick={load} className="gap-2 rounded-xl" disabled={loading}>
+            {loading ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Refresh
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
