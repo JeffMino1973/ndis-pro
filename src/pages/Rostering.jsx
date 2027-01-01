@@ -126,22 +126,26 @@ export default function Rostering() {
   const [form, setForm] = useState({ participant_name: "", staff_name: "", date: "", start_time: "09:00", end_time: "11:00", support_type: "", support_item_code: "", hourly_rate: "", program_type: "Life Skills Program", status: "Scheduled", notes: "" });
   const [screenings, setScreenings] = useState([]);
   const [engagements, setEngagements] = useState([]);
+  const [screeningEnforced, setScreeningEnforced] = useState(false);
   const [overrideOk, setOverrideOk] = useState(false);
   const [overrideReason, setOverrideReason] = useState("");
 
   const load = async () => {
-    const [s, p, st, ws, we] = await Promise.all([
+    const [s, p, st, ws, we, prov] = await Promise.all([
       base44.entities.Shift.list("-date"),
       base44.entities.Participant.list(),
       base44.entities.StaffMember.list(),
       base44.entities.WorkerScreening.list(),
       base44.entities.WorkerEngagement.list(),
+      base44.entities.ProviderRegister.list(),
     ]);
     setShifts(s);
     setParticipants(p);
     setStaff(st);
     setScreenings(ws || []);
     setEngagements(we || []);
+    // Screening only blocks allocation once the provider is NDIS-registered.
+    setScreeningEnforced((prov || []).some((r) => r.registration_status === "Registered"));
   };
 
   useEffect(() => { load(); }, []);
@@ -164,7 +168,8 @@ export default function Rostering() {
     ? checkWorkerEligibility(form.staff_name, form.date, screenings, engagements)
     : { eligible: true, blockers: [] };
   const conflicts = findRosterConflicts(shifts, form, editingId);
-  const needsOverride = !eligibility.eligible || conflicts.length > 0;
+  const needsOverride = (screeningEnforced && !eligibility.eligible) || conflicts.length > 0;
+  const screeningWarning = !screeningEnforced && !eligibility.eligible;
   const cancelWithoutReason = ["Cancelled", "No Show"].includes(form.status) && !overrideReason.trim();
   const canSave = !!form.staff_name && !!form.participant_name && !!form.date
     && (!needsOverride || (overrideOk && overrideReason.trim().length > 0))
@@ -585,10 +590,19 @@ export default function Rostering() {
                 <SelectContent>{["Scheduled","Confirmed","Completed","Cancelled","No Show"].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
               </Select>
             </div>
+            {screeningWarning && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                <p className="text-xs font-black text-amber-800 mb-1">Screening gaps on file (advisory)</p>
+                <ul className="text-[11px] text-amber-800 list-disc pl-4 space-y-0.5">
+                  {eligibility.blockers.map((b, i) => <li key={i}>{b}</li>)}
+                </ul>
+                <p className="text-[11px] text-amber-700 mt-1">Rostering is not blocked. These will require an override once the provider is registered.</p>
+              </div>
+            )}
             {needsOverride && (
               <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-2">
                 <p className="text-xs font-black text-rose-700">
-                  {!eligibility.eligible ? "Not cleared for allocation" : "Roster conflict"}
+                  {screeningEnforced && !eligibility.eligible ? "Not cleared for allocation" : "Roster conflict"}
                 </p>
                 <ul className="text-[11px] text-rose-700 list-disc pl-4 space-y-0.5">
                   {[...eligibility.blockers, ...conflicts].map((b, i) => <li key={i}>{b}</li>)}
