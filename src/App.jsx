@@ -58,6 +58,7 @@ import PlanManagement from './pages/PlanManagement';
 import InvoiceIntegrity from './pages/InvoiceIntegrity';
 import MonthEnd from './pages/MonthEnd';
 import PrivacyRequests from './pages/PrivacyRequests';
+import StaffCompetency from './pages/StaffCompetency';
 import DataExport from './pages/DataExport';
 import GoalSettingBuilder from './pages/GoalSettingBuilder';
 import RosterBilling from './pages/RosterBilling';
@@ -139,6 +140,7 @@ const AuthenticatedApp = () => {
       <Route path="/invoice-integrity" element={<InvoiceIntegrity />} />
       <Route path="/month-end" element={<MonthEnd />} />
       <Route path="/privacy-requests" element={<PrivacyRequests />} />
+      <Route path="/staff-competency" element={<StaffCompetency />} />
       <Route path="/data-export" element={<DataExport />} />
       <Route path="/goal-setting-builder" element={<GoalSettingBuilder />} />
       <Route path="/roster-billing" element={<RosterBilling />} />

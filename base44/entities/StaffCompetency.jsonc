@@ -1,0 +1,113 @@
+{
+  "name": "StaffCompetency",
+  "type": "object",
+  "properties": {
+    "staff_name": {
+      "type": "string",
+      "title": "Staff Name"
+    },
+    "staff_email": {
+      "type": "string",
+      "title": "Staff Email"
+    },
+    "competency": {
+      "type": "string",
+      "title": "Competency / Training",
+      "enum": [
+        "Induction",
+        "Manual Handling",
+        "Medication Administration",
+        "Positive Behaviour Support",
+        "Epilepsy & Seizure Management",
+        "Safe Transport",
+        "Infection Prevention & Control",
+        "Fire Safety & Emergency",
+        "First Aid (Practical)",
+        "Child Safe Practice",
+        "Other"
+      ]
+    },
+    "assessment_type": {
+      "type": "string",
+      "title": "Assessment Type",
+      "enum": [
+        "Induction Record",
+        "Practical Observation",
+        "Competency Assessment",
+        "Refresher",
+        "Supervision Sign-off"
+      ],
+      "default": "Competency Assessment"
+    },
+    "assessed_by": {
+      "type": "string",
+      "title": "Assessed / Verified By"
+    },
+    "assessment_date": {
+      "type": "string",
+      "title": "Assessment Date",
+      "format": "date"
+    },
+    "expiry_date": {
+      "type": "string",
+      "title": "Expiry Date",
+      "format": "date"
+    },
+    "outcome": {
+      "type": "string",
+      "title": "Outcome",
+      "enum": [
+        "Competent",
+        "Not Yet Competent",
+        "Superseded"
+      ],
+      "default": "Competent",
+      "enumColors": [
+        "green",
+        "red",
+        "gray"
+      ]
+    },
+    "evidence_file_url": {
+      "type": "string",
+      "title": "Evidence File"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "staff_name",
+    "competency"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.staff_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
