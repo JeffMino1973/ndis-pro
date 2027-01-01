@@ -24,7 +24,6 @@ import OnboardingRequests from './pages/OnboardingRequests';
 import TobyProfile from './pages/TobyProfile';
 import OnboardingPublicForm from './pages/OnboardingPublicForm';
 import Quotes from './pages/Quotes';
-import ParticipantPortal from './pages/ParticipantPortal';
 import RestrictivePractices from './pages/RestrictivePractices';
 import AIReports from './pages/AIReports';
 import TravelGuide from './pages/TravelGuide';
@@ -165,7 +164,6 @@ function App() {
         <Routes>
           <Route path="/" element={<PublicWebsite />} />
           <Route path="/innovation" element={<InnovationPage />} />
-          <Route path="/participant-portal" element={<ParticipantPortal />} />
           <Route path="/student-portal" element={<StudentPortal />} />
 
           <Route path="/dashboard/*" element={

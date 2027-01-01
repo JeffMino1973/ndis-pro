@@ -67,9 +67,6 @@ export default function PublicWebsite() {
             <a href="mailto:jeff@szjiesupportservices.com" className="text-white text-xs font-bold px-3 py-2 rounded-lg hover:bg-slate-700 transition">
               Contact Us
             </a>
-            <a href="/participant-portal" className="text-white text-xs font-bold px-3 py-2 rounded-lg hover:bg-slate-700 transition">
-              Participant Portal
-            </a>
             <a href="/student-portal" className="bg-cyan-500 hover:bg-cyan-400 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
               🎓 Student Portal
             </a>
@@ -483,7 +480,6 @@ export default function PublicWebsite() {
               <div className="flex flex-col items-end gap-1">
                 <a href="/dashboard/" className="text-sm text-slate-400 hover:text-white transition underline">Staff Portal</a>
                 <a href="/student-portal" className="text-sm text-slate-400 hover:text-white transition underline">Student Portal</a>
-                <a href="/participant-portal" className="text-sm text-slate-400 hover:text-white transition underline">Participant Portal</a>
                 <a href="/innovation" className="text-sm text-slate-400 hover:text-white transition underline">Innovation</a>
               </div>
             </div>

@@ -25,7 +25,7 @@ const ADMIN_NAV_SECTIONS = [
     items: [
       { path: "/participants", label: "Participants", icon: Users },
       { path: "/onboarding", label: "Onboarding", icon: ClipboardCheck },
-      { path: "EXTERNAL:/participant-portal", label: "Participant Portal", icon: UserCircle },
+      
     ],
   },
   {

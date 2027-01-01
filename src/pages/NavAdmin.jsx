@@ -20,7 +20,7 @@ const ALL_NAV_SECTIONS = [
       { path: "/onboarding", label: "Onboarding" },
       { path: "/goal-tracking", label: "Goal Tracking" },
       { path: "/progress-notes", label: "Progress Notes" },
-      { path: "EXTERNAL:/participant-portal", label: "Participant Portal" },
+      
     ],
   },
   {
