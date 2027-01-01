@@ -41,7 +41,6 @@ import MedicationHub from './pages/MedicationHub';
 import PublicWebsite from './pages/PublicWebsite';
 import JeffreyProfile from './pages/JeffreyProfile';
 import InnovationPage from './pages/InnovationPage';
-import PolicyManual from './pages/PolicyManual';
 import Links from './pages/Links';
 import NavAdmin from './pages/NavAdmin';
 import ReportsCentre from './pages/ReportsCentre';
@@ -126,7 +125,6 @@ const AuthenticatedApp = () => {
       <Route path="/kpi" element={<KPIDashboard />} />
       <Route path="/onboarding" element={<OnboardingRequests />} />
       <Route path="/toby" element={<TobyProfile />} />
-      <Route path="/policy-manual" element={<PolicyManual />} />
       <Route path="/links" element={<Links />} />
       <Route path="/nav-admin" element={<NavAdmin />} />
       <Route path="/reports" element={<ReportsCentre />} />

@@ -82,7 +82,6 @@ const ALL_NAV_SECTIONS = [
       { path: "/audit-log", label: "Audit Log" },
       { path: "/data-export", label: "Data Export" },
       { path: "/nav-admin", label: "Menu Permissions" },
-      { path: "/policy-manual", label: "Policy Manual" },
       { path: "/user-guide", label: "User Guide" },
       { path: "/settings", label: "Settings" },
     ],

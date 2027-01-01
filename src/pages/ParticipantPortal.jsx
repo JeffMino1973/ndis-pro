@@ -12,7 +12,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import PolicyManualViewer from "@/components/PolicyManualViewer";
 import SpendingTracker from "@/components/participantportal/SpendingTracker";
 import ParticipantLearningHub from "@/components/participantportal/ParticipantLearningHub";
 import ShiftNoteDocuments from "@/components/participantportal/ShiftNoteDocuments";
@@ -137,7 +136,6 @@ const TABS = [
   { id: "reports", label: "Session Notes", icon: Navigation },
   { id: "consent", label: "Consent Form", icon: FileSignature },
   { id: "complaint", label: "Lodge Complaint", icon: MessageSquareWarning },
-  { id: "policies", label: "Policy Manual", icon: BookOpen },
   { id: "learning", label: "My Learning", icon: GraduationCap },
 ];
 
@@ -1464,17 +1462,6 @@ export default function ParticipantPortal() {
         {/* SPENDING TRACKER TAB */}
         {activeTab === "spending" && (
           <SpendingTracker invoices={invoices} participant={participant} />
-        )}
-
-        {/* POLICY MANUAL TAB */}
-        {activeTab === "policies" && (
-          <div className="space-y-4">
-            <div className="bg-primary rounded-2xl p-6 text-white">
-              <h2 className="text-xl font-black mb-1 flex items-center gap-2"><BookOpen size={20} /> Policies & Procedures</h2>
-              <p className="text-primary-foreground/80 text-sm">Our complete policy manual — 102 policies across 6 categories. Search, filter, or print any policy.</p>
-            </div>
-            <PolicyManualViewer compact />
-          </div>
         )}
 
         {/* MY LEARNING TAB */}

@@ -100,7 +100,6 @@ const ADMIN_NAV_SECTIONS = [
       { path: "/public-claims", label: "Public Claims", icon: BadgeCheck },
       { path: "/data-export", label: "Data Export", icon: Database },
       { path: "/nav-admin", label: "Menu Permissions", icon: Settings },
-      { path: "/policy-manual", label: "Policy Manual", icon: ClipboardList },
       { path: "/user-guide", label: "User Guide", icon: BookOpen },
       { path: "/settings", label: "Settings", icon: Settings },
     ],

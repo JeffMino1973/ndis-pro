@@ -6,7 +6,6 @@ import {
   CheckCircle, AlertTriangle, XCircle, Loader2, User, FileText, ExternalLink, Upload,
   ClipboardList, Pill, Brain, Heart, Activity, BarChart3, Shield, BookOpen, UserCircle, GraduationCap
 } from "lucide-react";
-import PolicyManualViewer from "@/components/PolicyManualViewer";
 import StaffTraining from "@/pages/StaffTraining";
 import { Button } from "@/components/ui/button";
 import WeeklyCalendar from "@/components/staffportal/WeeklyCalendar";
@@ -32,7 +31,6 @@ export const ALL_PORTAL_FEATURES = [
   { id: "staff_compliance", label: "Staff & Compliance",    icon: ShieldCheck,   path: "/dashboard/staff" },
   { id: "risk_assessments", label: "Risk Assessments",      icon: AlertTriangle, path: "/dashboard/risk-assessments" },
   { id: "incidents",        label: "Incidents",             icon: Shield,        path: "/dashboard/incidents" },
-  { id: "policy_manual",    label: "Policy & Compliance Manual", icon: BookOpen, path: "/dashboard/policy-manual" },
 ];
 
 // ─── Compliance Badge ──────────────────────────────────────────────────────────
@@ -229,7 +227,6 @@ export default function StaffPortal() {
     { id: "payslips",   label: "My Payslips",  icon: Banknote },
     { id: "compliance", label: "Compliance",   icon: ShieldCheck },
     { id: "documents",  label: "Business Docs", icon: FileText },
-    { id: "policy",     label: "Policy Manual", icon: BookOpen },
     { id: "policies",   label: "Policies to Read", icon: BookOpen },
     { id: "training",   label: "Staff Training", icon: GraduationCap },
     { id: "learning",   label: "My Learning", icon: GraduationCap },
@@ -523,9 +520,6 @@ export default function StaffPortal() {
           )}
         </div>
       )}
-
-      {/* ── POLICY MANUAL TAB ─────────────────────────────────────────────────── */}
-      {tab === "policy" && <PolicyManualViewer compact />}
 
       {tab === "policies" && <StaffPolicies user={user} />}
 
