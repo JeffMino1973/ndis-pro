@@ -3,13 +3,14 @@ import { base44 } from "@/api/base44Client";
 import { Loader2, CheckCircle2, ExternalLink, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
-import { openPrivateFile } from "@/utils/privateFile";
+import PolicyDocViewer from "@/components/policy/PolicyDocViewer";
 
 export default function StaffPolicies({ user }) {
   const [policies, setPolicies] = useState([]);
   const [acks, setAcks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
+  const [viewing, setViewing] = useState(null);
 
   const load = async () => {
     const me = user || await base44.auth.me();
@@ -83,7 +84,7 @@ export default function StaffPolicies({ user }) {
                     </span>
                   )}
                   {p.file_url && (
-                    <Button size="sm" variant="outline" onClick={() => openPrivateFile(p.file_url)} className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Read</Button>
+                    <Button size="sm" variant="outline" onClick={() => setViewing(p)} className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Read</Button>
                   )}
                   {done ? (
                     <span className="text-[10px] font-black text-emerald-600 flex items-center gap-1"><CheckCircle2 size={12} /> Acknowledged</span>
@@ -102,18 +103,32 @@ export default function StaffPolicies({ user }) {
       {optional.length > 0 && (
         <div className="space-y-2">
           <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Other published policies</p>
-          {optional.map((p) => (
-            <div key={p.id} className="bg-card border border-border rounded-xl p-3 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-bold text-xs truncate">{p.policy_id} · {p.title} (v{p.version})</p>
+          {optional.map((p) => {
+            const done = acknowledged(p);
+            return (
+              <div key={p.id} className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-bold text-xs truncate">{p.policy_id} · {p.title} (v{p.version})</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {p.file_url && (
+                    <Button size="sm" variant="outline" onClick={() => setViewing(p)} className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Read</Button>
+                  )}
+                  {done ? (
+                    <span className="text-[10px] font-black text-emerald-600 flex items-center gap-1"><CheckCircle2 size={12} /> Acknowledged</span>
+                  ) : (
+                    <Button size="sm" onClick={() => acknowledge(p)} disabled={busy === p.id} className="rounded-xl text-xs font-bold h-7 px-2">
+                      {busy === p.id ? <Loader2 size={11} className="animate-spin" /> : "I've read this"}
+                    </Button>
+                  )}
+                </div>
               </div>
-              {p.file_url && (
-                <Button size="sm" variant="outline" onClick={() => openPrivateFile(p.file_url)} className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Open</Button>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
+
+      <PolicyDocViewer record={viewing} onClose={() => setViewing(null)} />
     </div>
   );
 }

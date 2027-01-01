@@ -74,6 +74,10 @@
       "type": "string",
       "title": "Document URL"
     },
+    "original_file_url": {
+      "type": "string",
+      "title": "Original Word Document"
+    },
     "required_for_staff": {
       "type": "boolean",
       "title": "Required Reading for Staff",

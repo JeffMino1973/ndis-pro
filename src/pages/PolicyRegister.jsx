@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { formatDate } from "@/lib/utils";
 import ReconcilePanel from "@/components/policy/ReconcilePanel";
-import { openPrivateFile } from "@/utils/privateFile";
+import PolicyDocViewer from "@/components/policy/PolicyDocViewer";
 
 const STATES = ["Unreviewed", "Reviewed", "Approved", "Published", "Superseded", "Withdrawn"];
 const EMPTY = {
@@ -48,6 +48,7 @@ export default function PolicyRegister() {
   const [editing, setEditing] = useState(null); // draft object, id present when editing
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState(null);
+  const [viewing, setViewing] = useState(null);
 
   const load = async () => {
     const [r, a] = await Promise.all([
@@ -239,7 +240,7 @@ export default function PolicyRegister() {
                         r.state === "Withdrawn" ? "bg-rose-100 text-rose-700" : "bg-secondary text-muted-foreground"
                       }`}>{r.state}</span>
                       {r.file_url && (
-                        <Button size="sm" variant="outline" onClick={() => openPrivateFile(r.file_url)} className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Open</Button>
+                        <Button size="sm" variant="outline" onClick={() => setViewing(r)} className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Open</Button>
                       )}
                       <Button size="sm" variant="outline" onClick={() => openEdit(r)} className="rounded-xl text-xs font-bold h-7 px-2">Edit</Button>
                     </div>
@@ -254,6 +255,8 @@ export default function PolicyRegister() {
           <ReconcilePanel records={records} />
         </TabsContent>
       </Tabs>
+
+      <PolicyDocViewer record={viewing} onClose={() => setViewing(null)} />
     </div>
   );
 }

@@ -13,3 +13,10 @@ export async function openPrivateFile(file_uri) {
     throw e;
   }
 }
+
+// Signs a private file and returns its contents as text (used for in-app document viewing).
+export async function fetchPrivateText(file_uri) {
+  const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri });
+  const res = await fetch(signed_url);
+  return res.text();
+}
