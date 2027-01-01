@@ -189,6 +189,9 @@ async function generateInvoicePDF(invoice, config) {
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
     const body = await req.json().catch(() => ({}));
     const { invoice_id } = body;
 
@@ -197,7 +200,8 @@ Deno.serve(async (req) => {
     }
 
     // Fetch invoice via service role (works in workflow context)
-    const invoice = await base44.asServiceRole.entities.Invoice.get(invoice_id);
+    const invoice = await base44.asServiceRole.entities.Invoice.get(invoice_id)
+      .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!invoice) {
       return Response.json({ error: 'Invoice not found' }, { status: 404 });
     }
