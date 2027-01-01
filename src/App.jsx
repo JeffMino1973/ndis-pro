@@ -60,6 +60,7 @@ import MonthEnd from './pages/MonthEnd';
 import PrivacyRequests from './pages/PrivacyRequests';
 import StaffCompetency from './pages/StaffCompetency';
 import ImprovementRegister from './pages/ImprovementRegister';
+import PublicClaims from './pages/PublicClaims';
 import DataExport from './pages/DataExport';
 import GoalSettingBuilder from './pages/GoalSettingBuilder';
 import RosterBilling from './pages/RosterBilling';
@@ -143,6 +144,7 @@ const AuthenticatedApp = () => {
       <Route path="/privacy-requests" element={<PrivacyRequests />} />
       <Route path="/staff-competency" element={<StaffCompetency />} />
       <Route path="/improvement-register" element={<ImprovementRegister />} />
+      <Route path="/public-claims" element={<PublicClaims />} />
       <Route path="/data-export" element={<DataExport />} />
       <Route path="/goal-setting-builder" element={<GoalSettingBuilder />} />
       <Route path="/roster-billing" element={<RosterBilling />} />

@@ -1,0 +1,80 @@
+{
+  "name": "PublicClaim",
+  "type": "object",
+  "properties": {
+    "claim_key": {
+      "type": "string",
+      "title": "Claim Key",
+      "description": "e.g. ndis_registered, insured_public_liability"
+    },
+    "label": {
+      "type": "string",
+      "title": "Public Label",
+      "description": "The exact words shown on the website"
+    },
+    "statement": {
+      "type": "string",
+      "title": "Full Statement"
+    },
+    "source_entity": {
+      "type": "string",
+      "title": "Verified Against",
+      "enum": [
+        "ProviderRegister",
+        "InsurancePolicy",
+        "Manual"
+      ],
+      "default": "Manual"
+    },
+    "verified": {
+      "type": "boolean",
+      "title": "Verified (safe to show publicly)",
+      "default": false
+    },
+    "evidence_summary": {
+      "type": "string",
+      "title": "Evidence Summary"
+    },
+    "verified_by": {
+      "type": "string",
+      "title": "Verified By"
+    },
+    "verified_date": {
+      "type": "string",
+      "title": "Verified Date",
+      "format": "date"
+    },
+    "review_date": {
+      "type": "string",
+      "title": "Review Date",
+      "format": "date"
+    },
+    "active": {
+      "type": "boolean",
+      "title": "Show on Website",
+      "default": true
+    }
+  },
+  "required": [
+    "claim_key",
+    "label"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
 import { Phone, Mail, MapPin, Heart, Users, Shield, Zap, ExternalLink, CheckCircle, Brain, Navigation, Laptop, Star, Building2, Globe } from "lucide-react";
 
 const APP_SOLUTIONS = [
@@ -52,6 +54,17 @@ const APP_SOLUTIONS = [
 ];
 
 export default function PublicWebsite() {
+  const [claims, setClaims] = useState([]);
+
+  // Only claims verified in the admin Public Claims register are ever shown
+  useEffect(() => {
+    base44.entities.PublicClaim.filter({ active: true, verified: true })
+      .then((rows) => setClaims(rows || []))
+      .catch(() => setClaims([]));
+  }, []);
+
+  const ndisClaim = claims.find((c) => c.claim_key === "ndis_registered");
+
   return (
     <div className="min-h-screen bg-white font-inter text-slate-900">
 
@@ -266,10 +279,12 @@ export default function PublicWebsite() {
                 />
                 <h3 className="text-xl font-black text-white">Sz-Jie (Toby) Wang</h3>
                 <p className="text-slate-400 text-sm mt-1">Managing Director</p>
-                <div className="flex items-center gap-1 mt-2">
-                  <CheckCircle size={12} className="text-emerald-400" />
-                  <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider">Verified NDIS Provider</span>
-                </div>
+                {ndisClaim && (
+                  <div className="flex items-center gap-1 mt-2">
+                    <CheckCircle size={12} className="text-emerald-400" />
+                    <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider">{ndisClaim.label}</span>
+                  </div>
+                )}
               </div>
               <div className="p-7">
                 <p className="text-slate-600 text-sm leading-relaxed mb-5">
@@ -301,10 +316,12 @@ export default function PublicWebsite() {
                 />
                 <h3 className="text-xl font-black text-white">Jeffrey Minton</h3>
                 <p className="text-slate-400 text-sm mt-1">Principal Support Practitioner</p>
-                <div className="flex items-center gap-1 mt-2">
-                  <CheckCircle size={12} className="text-emerald-400" />
-                  <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider">Verified NDIS Provider</span>
-                </div>
+                {ndisClaim && (
+                  <div className="flex items-center gap-1 mt-2">
+                    <CheckCircle size={12} className="text-emerald-400" />
+                    <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider">{ndisClaim.label}</span>
+                  </div>
+                )}
               </div>
               <div className="p-7">
                 <p className="text-slate-600 text-sm leading-relaxed mb-5">
@@ -460,6 +477,15 @@ export default function PublicWebsite() {
               <p className="text-slate-500 text-sm">309/12 Broome St, Waterloo NSW 2017</p>
             </div>
           </div>
+          {claims.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-2 mt-8">
+              {claims.map((c) => (
+                <span key={c.id} title={c.statement || c.evidence_summary || ""} className="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full">
+                  <CheckCircle size={12} /> {c.label}
+                </span>
+              ))}
+            </div>
+          )}
           <div className="text-center mt-8">
             <a href="/feedback" className="inline-flex items-center gap-2 border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm px-5 py-2.5 rounded-lg transition">
               Share Feedback or a Concern
