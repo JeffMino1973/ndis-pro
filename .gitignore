@@ -30,3 +30,7 @@ dist-ssr
 .env
 .vite
 base44/.app.jsonc
+
+# Local data exports / backups must never be committed
+backups/
+data-backup*.json
