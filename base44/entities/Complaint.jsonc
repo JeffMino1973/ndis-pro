@@ -66,6 +66,35 @@
       "title": "Acknowledged Date",
       "format": "date"
     },
+    "safeguarding_concern": {
+      "type": "boolean",
+      "title": "Safeguarding Concern (risk of harm)",
+      "default": false
+    },
+    "safeguarding_actions": {
+      "type": "string",
+      "title": "Safeguarding Actions / Referrals"
+    },
+    "advocacy_offered": {
+      "type": "boolean",
+      "title": "Advocacy / Support Offered",
+      "default": false
+    },
+    "outcome_shared": {
+      "type": "boolean",
+      "title": "Outcome Shared with Complainant",
+      "default": false
+    },
+    "outcome_shared_date": {
+      "type": "string",
+      "title": "Outcome Shared Date",
+      "format": "date"
+    },
+    "escalation_rights_provided": {
+      "type": "boolean",
+      "title": "Escalation Rights Explained",
+      "default": false
+    },
     "history": {
       "type": "array",
       "title": "Status History",

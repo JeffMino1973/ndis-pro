@@ -460,6 +460,11 @@ export default function PublicWebsite() {
               <p className="text-slate-500 text-sm">309/12 Broome St, Waterloo NSW 2017</p>
             </div>
           </div>
+          <div className="text-center mt-8">
+            <a href="/feedback" className="inline-flex items-center gap-2 border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm px-5 py-2.5 rounded-lg transition">
+              Share Feedback or a Concern
+            </a>
+          </div>
         </div>
       </section>
 

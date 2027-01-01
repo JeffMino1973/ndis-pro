@@ -57,6 +57,11 @@ export default function Complaints() {
       setSelected(rec || null);
       return;
     }
+    if (status === "Resolved" && (!rec?.outcome_shared || !rec?.escalation_rights_provided)) {
+      window.alert("Before resolving: confirm the outcome has been shared with the complainant and their right to escalate has been explained (in the complaint details).");
+      setSelected(rec || null);
+      return;
+    }
     const me = await base44.auth.me();
     await base44.entities.Complaint.update(id, {
       status,

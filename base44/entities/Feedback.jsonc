@@ -1,0 +1,109 @@
+{
+  "name": "Feedback",
+  "type": "object",
+  "properties": {
+    "feedback_type": {
+      "type": "string",
+      "title": "Type",
+      "enum": [
+        "Compliment",
+        "Suggestion",
+        "Complaint",
+        "Concern"
+      ],
+      "default": "Compliment",
+      "enumColors": [
+        "green",
+        "blue",
+        "red",
+        "yellow"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "title": "From",
+      "enum": [
+        "Participant",
+        "Family / Carer",
+        "Staff",
+        "Other"
+      ],
+      "default": "Participant"
+    },
+    "name": {
+      "type": "string",
+      "title": "Name (optional)"
+    },
+    "email": {
+      "type": "string",
+      "title": "Email (optional)"
+    },
+    "phone": {
+      "type": "string",
+      "title": "Phone (optional)"
+    },
+    "participant_name": {
+      "type": "string",
+      "title": "Participant (optional)"
+    },
+    "message": {
+      "type": "string",
+      "title": "Message"
+    },
+    "submitted_at": {
+      "type": "string",
+      "title": "Submitted At"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "New",
+        "Reviewed",
+        "Actioned",
+        "Archived"
+      ],
+      "default": "New",
+      "enumColors": [
+        "blue",
+        "yellow",
+        "green",
+        "gray"
+      ]
+    },
+    "action_taken": {
+      "type": "string",
+      "title": "Action Taken"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "title": "Reviewed By"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "title": "Reviewed At"
+    }
+  },
+  "required": [
+    "feedback_type",
+    "message"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -52,6 +52,8 @@ import ProviderRegister from './pages/ProviderRegister';
 import PolicyRegister from './pages/PolicyRegister';
 import WorkerScreening from './pages/WorkerScreening';
 import RestrictivePracticeRegister from './pages/RestrictivePracticeRegister';
+import FeedbackForm from './pages/FeedbackForm';
+import FeedbackRegister from './pages/FeedbackRegister';
 import DataExport from './pages/DataExport';
 import GoalSettingBuilder from './pages/GoalSettingBuilder';
 import RosterBilling from './pages/RosterBilling';
@@ -128,6 +130,7 @@ const AuthenticatedApp = () => {
       <Route path="/policy-register" element={<PolicyRegister />} />
       <Route path="/worker-screening" element={<WorkerScreening />} />
       <Route path="/rp-register" element={<RestrictivePracticeRegister />} />
+      <Route path="/feedback-register" element={<FeedbackRegister />} />
       <Route path="/data-export" element={<DataExport />} />
       <Route path="/goal-setting-builder" element={<GoalSettingBuilder />} />
       <Route path="/roster-billing" element={<RosterBilling />} />
@@ -174,6 +177,7 @@ function App() {
           <Route path="/" element={<PublicWebsite />} />
           <Route path="/innovation" element={<InnovationPage />} />
           <Route path="/student-portal" element={<StudentPortal />} />
+          <Route path="/feedback" element={<FeedbackForm />} />
           <Route path="/my-portal" element={<AuthProvider><ParticipantPortalGate /></AuthProvider>} />
 
           <Route path="/dashboard/*" element={
