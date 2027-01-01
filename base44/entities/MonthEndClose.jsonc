@@ -1,0 +1,92 @@
+{
+  "name": "MonthEndClose",
+  "type": "object",
+  "properties": {
+    "month": {
+      "type": "string",
+      "title": "Month (yyyy-mm)"
+    },
+    "closed_by": {
+      "type": "string",
+      "title": "Closed By"
+    },
+    "closed_at": {
+      "type": "string",
+      "title": "Closed At"
+    },
+    "invoiced_total": {
+      "type": "number",
+      "title": "Invoiced Total"
+    },
+    "collected_total": {
+      "type": "number",
+      "title": "Collected Total"
+    },
+    "outstanding_total": {
+      "type": "number",
+      "title": "Outstanding Total"
+    },
+    "wages_total": {
+      "type": "number",
+      "title": "Wages Total"
+    },
+    "super_total": {
+      "type": "number",
+      "title": "Superannuation Total"
+    },
+    "net_total": {
+      "type": "number",
+      "title": "Net Total"
+    },
+    "exceptions_count": {
+      "type": "number",
+      "title": "Open Exceptions"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Close Notes"
+    },
+    "snapshot": {
+      "type": "string",
+      "title": "Snapshot (JSON)"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Closed",
+        "Reopened"
+      ],
+      "default": "Closed",
+      "enumColors": [
+        "green",
+        "yellow"
+      ]
+    }
+  },
+  "required": [
+    "month"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

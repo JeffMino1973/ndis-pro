@@ -56,6 +56,7 @@ import FeedbackForm from './pages/FeedbackForm';
 import FeedbackRegister from './pages/FeedbackRegister';
 import PlanManagement from './pages/PlanManagement';
 import InvoiceIntegrity from './pages/InvoiceIntegrity';
+import MonthEnd from './pages/MonthEnd';
 import DataExport from './pages/DataExport';
 import GoalSettingBuilder from './pages/GoalSettingBuilder';
 import RosterBilling from './pages/RosterBilling';
@@ -135,6 +136,7 @@ const AuthenticatedApp = () => {
       <Route path="/feedback-register" element={<FeedbackRegister />} />
       <Route path="/plan-management" element={<PlanManagement />} />
       <Route path="/invoice-integrity" element={<InvoiceIntegrity />} />
+      <Route path="/month-end" element={<MonthEnd />} />
       <Route path="/data-export" element={<DataExport />} />
       <Route path="/goal-setting-builder" element={<GoalSettingBuilder />} />
       <Route path="/roster-billing" element={<RosterBilling />} />

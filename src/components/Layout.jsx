@@ -6,7 +6,7 @@ import {
   Settings, Menu, ChevronRight, Receipt, Calendar, FolderOpen,
   MessageSquareWarning, CheckSquare, BarChart3, BookTemplate, Zap,
   Navigation, DollarSign, Activity, Banknote, LogOut, Link2, BookOpen,
-  Shield, Database, CheckCircle2, Cloud, Mail, ChevronDown, UserCheck, Wallet,
+  Shield, Database, CheckCircle2, Cloud, Mail, ChevronDown, UserCheck, Wallet, CalendarCheck,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -93,6 +93,7 @@ const ADMIN_NAV_SECTIONS = [
       { path: "/feedback-register", label: "Feedback Register", icon: MessageSquareWarning },
       { path: "/plan-management", label: "Plan Management", icon: Wallet },
       { path: "/invoice-integrity", label: "Claims Integrity", icon: ShieldCheck },
+      { path: "/month-end", label: "Month-End Close", icon: CalendarCheck },
       { path: "/data-export", label: "Data Export", icon: Database },
       { path: "/nav-admin", label: "Menu Permissions", icon: Settings },
       { path: "/policy-manual", label: "Policy Manual", icon: ClipboardList },
