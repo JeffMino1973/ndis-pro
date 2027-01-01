@@ -89,6 +89,7 @@ const ADMIN_NAV_SECTIONS = [
       { path: "/provider-register", label: "Provider Register", icon: ShieldCheck },
       { path: "/policy-register", label: "Policy Register", icon: BookOpen },
       { path: "/worker-screening", label: "Worker Screening", icon: UserCheck },
+      { path: "/rp-register", label: "RP Authorisations", icon: ShieldAlert },
       { path: "/data-export", label: "Data Export", icon: Database },
       { path: "/nav-admin", label: "Menu Permissions", icon: Settings },
       { path: "/policy-manual", label: "Policy Manual", icon: ClipboardList },

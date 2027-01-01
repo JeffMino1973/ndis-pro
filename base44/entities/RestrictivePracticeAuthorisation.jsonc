@@ -1,0 +1,159 @@
+{
+  "name": "RestrictivePracticeAuthorisation",
+  "type": "object",
+  "properties": {
+    "participant_name": {
+      "type": "string",
+      "title": "Participant Name"
+    },
+    "practice_type": {
+      "type": "string",
+      "title": "Practice Type",
+      "enum": [
+        "Chemical Restraint",
+        "Mechanical Restraint",
+        "Physical Restraint",
+        "Environmental Restraint",
+        "Seclusion"
+      ],
+      "enumColors": [
+        "purple",
+        "pink",
+        "red",
+        "yellow",
+        "gray"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "title": "Description of Practice"
+    },
+    "authorisation_type": {
+      "type": "string",
+      "title": "Authorisation Type",
+      "enum": [
+        "BSP Authorisation (Senior Practitioner)",
+        "Tribunal Order",
+        "Informed Consent (Unregulated)"
+      ],
+      "default": "BSP Authorisation (Senior Practitioner)"
+    },
+    "authorised_by": {
+      "type": "string",
+      "title": "Authorised By"
+    },
+    "authorisation_reference": {
+      "type": "string",
+      "title": "Authorisation Reference"
+    },
+    "authorisation_date": {
+      "type": "string",
+      "title": "Authorisation Date",
+      "format": "date"
+    },
+    "authorisation_expiry": {
+      "type": "string",
+      "title": "Authorisation Expiry",
+      "format": "date"
+    },
+    "bsp_in_place": {
+      "type": "boolean",
+      "title": "Behaviour Support Plan in Place",
+      "default": false
+    },
+    "bsp_practitioner": {
+      "type": "string",
+      "title": "BSP Practitioner"
+    },
+    "bsp_expiry": {
+      "type": "string",
+      "title": "BSP Expiry",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Pending",
+        "Active",
+        "Withdrawn"
+      ],
+      "default": "Pending",
+      "enumColors": [
+        "yellow",
+        "green",
+        "gray"
+      ]
+    },
+    "reduction_goal": {
+      "type": "string",
+      "title": "Reduction / Elimination Goal"
+    },
+    "monitoring_frequency": {
+      "type": "string",
+      "title": "Monitoring Frequency",
+      "enum": [
+        "Monthly",
+        "Quarterly"
+      ],
+      "default": "Monthly"
+    },
+    "last_review_date": {
+      "type": "string",
+      "title": "Last Review Date",
+      "format": "date"
+    },
+    "next_review_date": {
+      "type": "string",
+      "title": "Next Review Date",
+      "format": "date"
+    },
+    "reviews": {
+      "type": "array",
+      "title": "Monitoring Reviews",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "participant_name",
+    "practice_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
