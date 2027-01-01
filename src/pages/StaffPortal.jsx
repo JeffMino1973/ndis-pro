@@ -15,6 +15,7 @@ import StaffComplianceDocs from "@/components/staffportal/StaffComplianceDocs";
 import JeffreyProfile from "@/pages/JeffreyProfile";
 import TobyProfile from "@/pages/TobyProfile";
 import StaffLearningHub from "@/components/staffportal/StaffLearningHub";
+import StaffPolicies from "@/components/staffportal/StaffPolicies";
 import PendingTrainingQuickStart from "@/components/staffportal/PendingTrainingQuickStart";
 
 // ─── All possible portal feature tabs ──────────────────────────────────────────
@@ -229,6 +230,7 @@ export default function StaffPortal() {
     { id: "compliance", label: "Compliance",   icon: ShieldCheck },
     { id: "documents",  label: "Business Docs", icon: FileText },
     { id: "policy",     label: "Policy Manual", icon: BookOpen },
+    { id: "policies",   label: "Policies to Read", icon: BookOpen },
     { id: "training",   label: "Staff Training", icon: GraduationCap },
     { id: "learning",   label: "My Learning", icon: GraduationCap },
   ];
@@ -524,6 +526,8 @@ export default function StaffPortal() {
 
       {/* ── POLICY MANUAL TAB ─────────────────────────────────────────────────── */}
       {tab === "policy" && <PolicyManualViewer compact />}
+
+      {tab === "policies" && <StaffPolicies user={user} />}
 
       {/* ── STAFF TRAINING TAB ─────────────────────────────────────────────────── */}
       {tab === "training" && <StaffTraining embedded />}

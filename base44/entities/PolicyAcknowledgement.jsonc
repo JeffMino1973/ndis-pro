@@ -1,0 +1,76 @@
+{
+  "name": "PolicyAcknowledgement",
+  "type": "object",
+  "properties": {
+    "policy_id": {
+      "type": "string",
+      "title": "Policy ID"
+    },
+    "policy_title": {
+      "type": "string",
+      "title": "Policy Title"
+    },
+    "policy_version": {
+      "type": "string",
+      "title": "Policy Version"
+    },
+    "user_email": {
+      "type": "string",
+      "title": "Staff Email"
+    },
+    "user_name": {
+      "type": "string",
+      "title": "Staff Name"
+    },
+    "acknowledged_at": {
+      "type": "string",
+      "title": "Acknowledged At"
+    },
+    "due_date": {
+      "type": "string",
+      "title": "Due Date",
+      "format": "date"
+    }
+  },
+  "required": [
+    "policy_id",
+    "policy_version",
+    "user_email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

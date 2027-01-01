@@ -1,0 +1,161 @@
+{
+  "name": "PolicyRegister",
+  "type": "object",
+  "properties": {
+    "policy_id": {
+      "type": "string",
+      "title": "Policy ID"
+    },
+    "title": {
+      "type": "string",
+      "title": "Policy Title"
+    },
+    "category": {
+      "type": "string",
+      "title": "Category"
+    },
+    "version": {
+      "type": "string",
+      "title": "Version"
+    },
+    "state": {
+      "type": "string",
+      "title": "State",
+      "enum": [
+        "Unreviewed",
+        "Reviewed",
+        "Approved",
+        "Published",
+        "Superseded",
+        "Withdrawn"
+      ],
+      "default": "Unreviewed",
+      "enumColors": [
+        "gray",
+        "yellow",
+        "blue",
+        "green",
+        "pink",
+        "red"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "title": "Policy Owner"
+    },
+    "author": {
+      "type": "string",
+      "title": "Author"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Approved By"
+    },
+    "approved_date": {
+      "type": "string",
+      "title": "Approved Date",
+      "format": "date"
+    },
+    "effective_date": {
+      "type": "string",
+      "title": "Effective Date",
+      "format": "date"
+    },
+    "review_date": {
+      "type": "string",
+      "title": "Review Date",
+      "format": "date"
+    },
+    "source_ref": {
+      "type": "string",
+      "title": "Source Reference"
+    },
+    "file_url": {
+      "type": "string",
+      "title": "Document URL"
+    },
+    "required_for_staff": {
+      "type": "boolean",
+      "title": "Required Reading for Staff",
+      "default": false
+    },
+    "acknowledge_by": {
+      "type": "string",
+      "title": "Acknowledge By Date",
+      "format": "date"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    },
+    "history": {
+      "type": "array",
+      "title": "Version History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "policy_id",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$and": [
+        {
+          "$or": [
+            {
+              "user_condition": {
+                "role": "user"
+              }
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        },
+        {
+          "$or": [
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            },
+            {
+              "data.state": "Published"
+            }
+          ]
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

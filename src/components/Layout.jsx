@@ -87,6 +87,7 @@ const ADMIN_NAV_SECTIONS = [
       { path: "/reports", label: "Reports Centre", icon: BarChart3 },
       { path: "/audit-log", label: "Audit Log", icon: Shield },
       { path: "/provider-register", label: "Provider Register", icon: ShieldCheck },
+      { path: "/policy-register", label: "Policy Register", icon: BookOpen },
       { path: "/data-export", label: "Data Export", icon: Database },
       { path: "/nav-admin", label: "Menu Permissions", icon: Settings },
       { path: "/policy-manual", label: "Policy Manual", icon: ClipboardList },
