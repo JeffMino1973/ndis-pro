@@ -49,6 +49,7 @@ import StaffPortal from './pages/StaffPortal';
 import AuditLogPage from './pages/AuditLogPage';
 import ProviderRegister from './pages/ProviderRegister';
 import PolicyRegister from './pages/PolicyRegister';
+import AuditEvidence from './pages/AuditEvidence';
 import WorkerScreening from './pages/WorkerScreening';
 import RestrictivePracticeRegister from './pages/RestrictivePracticeRegister';
 import FeedbackForm from './pages/FeedbackForm';
@@ -133,6 +134,7 @@ const AuthenticatedApp = () => {
       <Route path="/audit-log" element={<AuditLogPage />} />
       <Route path="/provider-register" element={<ProviderRegister />} />
       <Route path="/policy-register" element={<PolicyRegister />} />
+      <Route path="/audit-evidence" element={<AuditEvidence />} />
       <Route path="/worker-screening" element={<WorkerScreening />} />
       <Route path="/rp-register" element={<RestrictivePracticeRegister />} />
       <Route path="/feedback-register" element={<FeedbackRegister />} />

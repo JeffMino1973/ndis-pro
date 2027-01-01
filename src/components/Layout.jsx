@@ -88,6 +88,7 @@ const ADMIN_NAV_SECTIONS = [
       { path: "/audit-log", label: "Audit Log", icon: Shield },
       { path: "/provider-register", label: "Provider Register", icon: ShieldCheck },
       { path: "/policy-register", label: "Policy Register", icon: BookOpen },
+      { path: "/audit-evidence", label: "Audit Evidence", icon: ShieldCheck },
       { path: "/worker-screening", label: "Worker Screening", icon: UserCheck },
       { path: "/rp-register", label: "RP Authorisations", icon: ShieldAlert },
       { path: "/feedback-register", label: "Feedback Register", icon: MessageSquareWarning },

@@ -1,0 +1,103 @@
+{
+  "name": "AuditEvidence",
+  "type": "object",
+  "properties": {
+    "finding_code": {
+      "type": "string",
+      "title": "Finding Code"
+    },
+    "finding_title": {
+      "type": "string",
+      "title": "Finding"
+    },
+    "item_code": {
+      "type": "string",
+      "title": "Evidence Code"
+    },
+    "title": {
+      "type": "string",
+      "title": "Document Title"
+    },
+    "item_type": {
+      "type": "string",
+      "title": "Type",
+      "enum": [
+        "Evidence Form",
+        "Implementation Procedure",
+        "Review Report",
+        "Evidence Portfolio"
+      ],
+      "default": "Evidence Form",
+      "enumColors": [
+        "blue",
+        "purple",
+        "yellow",
+        "green"
+      ]
+    },
+    "file_url": {
+      "type": "string",
+      "title": "Document File"
+    },
+    "source_ref": {
+      "type": "string",
+      "title": "Source Reference"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Not Started",
+        "In Progress",
+        "Complete",
+        "Verified"
+      ],
+      "default": "Not Started",
+      "enumColors": [
+        "gray",
+        "yellow",
+        "blue",
+        "green"
+      ]
+    },
+    "verified_by": {
+      "type": "string",
+      "title": "Verified By"
+    },
+    "verified_date": {
+      "type": "string",
+      "title": "Verified Date",
+      "format": "date"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "finding_code",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
