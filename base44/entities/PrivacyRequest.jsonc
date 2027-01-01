@@ -1,0 +1,133 @@
+{
+  "name": "PrivacyRequest",
+  "type": "object",
+  "properties": {
+    "request_type": {
+      "type": "string",
+      "title": "Request Type",
+      "enum": [
+        "Access",
+        "Correction",
+        "Deletion",
+        "Restriction"
+      ],
+      "default": "Access",
+      "enumColors": [
+        "blue",
+        "yellow",
+        "red",
+        "purple"
+      ]
+    },
+    "requester_name": {
+      "type": "string",
+      "title": "Requester Name"
+    },
+    "requester_relationship": {
+      "type": "string",
+      "title": "Requester Capacity",
+      "enum": [
+        "Participant",
+        "Nominee",
+        "Guardian",
+        "Person Responsible",
+        "Other"
+      ],
+      "default": "Participant"
+    },
+    "participant_name": {
+      "type": "string",
+      "title": "Participant"
+    },
+    "details": {
+      "type": "string",
+      "title": "Request Details"
+    },
+    "date_received": {
+      "type": "string",
+      "title": "Date Received",
+      "format": "date"
+    },
+    "due_date": {
+      "type": "string",
+      "title": "Response Due Date",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Received",
+        "In Progress",
+        "Completed",
+        "Refused"
+      ],
+      "default": "Received",
+      "enumColors": [
+        "blue",
+        "yellow",
+        "green",
+        "red"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "title": "Outcome / Response"
+    },
+    "completed_date": {
+      "type": "string",
+      "title": "Completed Date",
+      "format": "date"
+    },
+    "identity_verified": {
+      "type": "boolean",
+      "title": "Identity Verified",
+      "default": false
+    },
+    "history": {
+      "type": "array",
+      "title": "Request History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "request_type",
+    "requester_name",
+    "date_received"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
