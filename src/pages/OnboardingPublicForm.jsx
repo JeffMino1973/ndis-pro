@@ -70,10 +70,14 @@ export default function OnboardingPublicForm() {
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
+  const consentComplete = form.privacy_notice_acknowledged && form.consent_collect_use && form.consent_signature?.trim();
+
   const handleSubmit = async () => {
+    if (!consentComplete) return;
     setSaving(true);
     await base44.entities.OnboardingRequest.update(requestId, {
       ...form,
+      consent_date: form.consent_date || new Date().toISOString().slice(0, 10),
       status: "Completed",
     });
     setSubmitted(true);
@@ -213,11 +217,50 @@ export default function OnboardingPublicForm() {
                 <Textarea value={form.additional_notes} onChange={e => set("additional_notes", e.target.value)} className="h-24" />
               </Field>
             </div>
+
+            <Section title="Consent & Privacy" />
+            <div className="col-span-2 space-y-3 text-sm">
+              <label className="flex items-start gap-2">
+                <input type="checkbox" className="mt-1" checked={!!form.privacy_notice_acknowledged} onChange={e => set("privacy_notice_acknowledged", e.target.checked)} />
+                <span>I have read and understood how my information will be collected, used and stored.</span>
+              </label>
+              <label className="flex items-start gap-2">
+                <input type="checkbox" className="mt-1" checked={!!form.consent_collect_use} onChange={e => set("consent_collect_use", e.target.checked)} />
+                <span>I consent to SZ-JIE Support Services collecting and using this information to provide supports.</span>
+              </label>
+              <label className="flex items-start gap-2">
+                <input type="checkbox" className="mt-1" checked={!!form.consent_share_plan_manager} onChange={e => set("consent_share_plan_manager", e.target.checked)} />
+                <span>I consent to information being shared with my plan manager for invoicing (optional).</span>
+              </label>
+              <label className="flex items-start gap-2">
+                <input type="checkbox" className="mt-1" checked={!!form.consent_photography} onChange={e => set("consent_photography", e.target.checked)} />
+                <span>I consent to photographs or video being used for support documentation (optional).</span>
+              </label>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Representative name (if signing on someone's behalf)">
+                  <Input value={form.representative_name || ""} onChange={e => set("representative_name", e.target.value)} />
+                </Field>
+                <Field label="Relationship">
+                  <Input value={form.representative_relationship || ""} onChange={e => set("representative_relationship", e.target.value)} placeholder="e.g. Guardian, Nominee" />
+                </Field>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Signature (full name)">
+                  <Input value={form.consent_signature || ""} onChange={e => set("consent_signature", e.target.value)} />
+                </Field>
+                <Field label="Date">
+                  <Input type="date" value={form.consent_date || ""} onChange={e => set("consent_date", e.target.value)} />
+                </Field>
+              </div>
+              {!consentComplete && (
+                <p className="text-xs font-bold text-amber-700">Consent is required: acknowledge the privacy notice, consent to information collection and sign before submitting.</p>
+              )}
+            </div>
           </div>
 
           <Button
             onClick={handleSubmit}
-            disabled={saving || !form.participant_name}
+            disabled={saving || !form.participant_name || !consentComplete}
             className="w-full mt-8 rounded-xl font-bold py-6 text-base gap-2"
           >
             {saving ? <><Loader2 size={18} className="animate-spin" /> Submitting...</> : "Submit Onboarding Form"}

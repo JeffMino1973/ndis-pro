@@ -1,0 +1,102 @@
+{
+  "name": "ParticipantConsent",
+  "type": "object",
+  "properties": {
+    "participant_name": {
+      "type": "string",
+      "title": "Participant Name"
+    },
+    "consent_type": {
+      "type": "string",
+      "title": "Consent Type",
+      "enum": [
+        "Collection & Use of Information",
+        "Release of Information to Plan Manager",
+        "Photography & Video",
+        "Sharing with Family / Representative",
+        "Transport Consent",
+        "Service Agreement"
+      ],
+      "default": "Collection & Use of Information"
+    },
+    "granted_by": {
+      "type": "string",
+      "title": "Granted By"
+    },
+    "granted_by_relationship": {
+      "type": "string",
+      "title": "Capacity",
+      "enum": [
+        "Participant",
+        "Nominee",
+        "Guardian",
+        "Person Responsible"
+      ],
+      "default": "Participant"
+    },
+    "granted_date": {
+      "type": "string",
+      "title": "Granted Date",
+      "format": "date"
+    },
+    "expiry_date": {
+      "type": "string",
+      "title": "Expiry Date",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Granted",
+        "Withdrawn",
+        "Expired"
+      ],
+      "default": "Granted",
+      "enumColors": [
+        "green",
+        "red",
+        "gray"
+      ]
+    },
+    "withdrawn_date": {
+      "type": "string",
+      "title": "Withdrawn Date",
+      "format": "date"
+    },
+    "withdrawal_reason": {
+      "type": "string",
+      "title": "Withdrawal Reason"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "participant_name",
+    "consent_type"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

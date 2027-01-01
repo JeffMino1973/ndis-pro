@@ -83,6 +83,10 @@ export default function OnboardingRequests() {
   };
 
   const importToParticipants = async (req) => {
+    if (!req.consent_collect_use || !req.consent_signature) {
+      window.alert("Consent has not been captured — the intake form must be completed with consent to collect and use information, and a signature, before this person can be imported as a participant.");
+      return;
+    }
     await base44.entities.Participant.create({
       name: req.participant_name, ndis_number: req.ndis_number || "",
       date_of_birth: req.date_of_birth || "", plan_type: req.plan_type || "Plan Managed",
@@ -192,6 +196,11 @@ export default function OnboardingRequests() {
                 ["Plan Type", selected.plan_type], ["Plan Coordinator", selected.plan_coordinator_name],
                 ["Coordinator Email", selected.plan_coordinator_email], ["Emergency Contact", selected.emergency_contact_name],
                 ["Emergency Phone", selected.emergency_contact_phone], ["Additional Notes", selected.additional_notes],
+                ["Consent to Collect & Use", selected.consent_collect_use ? "Yes" : "No"],
+                ["Consent to Share with Plan Manager", selected.consent_share_plan_manager ? "Yes" : "No"],
+                ["Consent to Photography & Video", selected.consent_photography ? "Yes" : "No"],
+                ["Signature", selected.consent_signature ? `${selected.consent_signature}${selected.consent_date ? ` · ${formatDate(selected.consent_date)}` : ""}` : ""],
+                ["Representative", selected.representative_name ? `${selected.representative_name}${selected.representative_relationship ? ` (${selected.representative_relationship})` : ""}` : ""],
               ].filter(([, v]) => v).map(([label, value]) => (
                 <div key={label} className="bg-secondary rounded-xl p-3">
                   <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">{label}</p>

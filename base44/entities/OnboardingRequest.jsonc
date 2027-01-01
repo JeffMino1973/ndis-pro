@@ -15,7 +15,8 @@
       "title": "Status",
       "enum": [
         "Sent",
-        "Completed"
+        "Completed",
+        "Cancelled"
       ],
       "default": "Sent"
     },
@@ -90,6 +91,43 @@
     "additional_notes": {
       "type": "string",
       "title": "Additional Notes"
+    },
+    "privacy_notice_acknowledged": {
+      "type": "boolean",
+      "title": "Privacy Notice Acknowledged",
+      "default": false
+    },
+    "consent_collect_use": {
+      "type": "boolean",
+      "title": "Consent to Collect & Use Information",
+      "default": false
+    },
+    "consent_share_plan_manager": {
+      "type": "boolean",
+      "title": "Consent to Share with Plan Manager",
+      "default": false
+    },
+    "consent_photography": {
+      "type": "boolean",
+      "title": "Consent to Photography & Video",
+      "default": false
+    },
+    "representative_name": {
+      "type": "string",
+      "title": "Representative Name"
+    },
+    "representative_relationship": {
+      "type": "string",
+      "title": "Representative Relationship"
+    },
+    "consent_signature": {
+      "type": "string",
+      "title": "Consent Signature (Name)"
+    },
+    "consent_date": {
+      "type": "string",
+      "title": "Consent Date",
+      "format": "date"
     }
   },
   "required": [

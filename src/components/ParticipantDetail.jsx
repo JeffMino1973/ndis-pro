@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ParticipantForm from "./ParticipantForm";
+import ParticipantConsentPanel from "@/components/participants/ParticipantConsentPanel";
 import { formatDate } from "@/lib/utils";
 
 function InfoCard({ label, value, icon: Icon }) {
@@ -311,6 +312,8 @@ export default function ParticipantDetail({ participant, onBack }) {
           )}
         </div>
       </div>
+
+      <ParticipantConsentPanel participantName={p.name} />
 
       {/* Progress Notes */}
       <div className="bg-card border border-border rounded-3xl overflow-hidden">
