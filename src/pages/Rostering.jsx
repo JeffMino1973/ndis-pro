@@ -13,6 +13,7 @@ import ShiftNoteReminder from "@/components/rostering/ShiftNoteReminder";
 import { formatDate } from "@/lib/utils";
 import { attachBlankShiftNotes } from "@/utils/attachShiftNotes";
 import { checkWorkerEligibility } from "@/utils/workerEligibility";
+import { findRosterConflicts, shiftLockReason, describeShiftChange } from "@/utils/rosterControls";
 import { logAudit } from "@/utils/auditLog";
 
 const STATUS_COLORS = {
@@ -126,6 +127,7 @@ export default function Rostering() {
   const [screenings, setScreenings] = useState([]);
   const [engagements, setEngagements] = useState([]);
   const [overrideOk, setOverrideOk] = useState(false);
+  const [overrideReason, setOverrideReason] = useState("");
 
   const load = async () => {
     const [s, p, st, ws, we] = await Promise.all([
@@ -149,28 +151,57 @@ export default function Rostering() {
   const PROGRAM_TYPES = ["Life Skills Program", "Travel Training", "Travel to/from Work", "Community Program", "Domestic Skills", "Weekly Shopping", "Other"];
   const EMPTY_FORM = { participant_name: "", staff_name: "", date: "", start_time: "09:00", end_time: "11:00", support_type: "", support_item_code: "", hourly_rate: "", program_type: "Life Skills Program", status: "Scheduled", notes: "" };
 
-  const openAdd = () => { setEditingId(null); setForm(EMPTY_FORM); setOverrideOk(false); setShowForm(true); };
-  const openEdit = (s) => { setEditingId(s.id); setForm({ participant_name: s.participant_name, staff_name: s.staff_name, date: s.date, start_time: s.start_time, end_time: s.end_time, support_type: s.support_type || "", support_item_code: s.support_item_code || "", hourly_rate: s.hourly_rate || "", program_type: s.program_type || "Life Skills Program", status: s.status, notes: s.notes || "" }); setShowForm(true); };
+  const openAdd = () => { setEditingId(null); setForm(EMPTY_FORM); setOverrideOk(false); setOverrideReason(""); setShowForm(true); };
+  const openEdit = (s) => {
+    const lock = shiftLockReason(s);
+    if (lock) { window.alert(`${lock} Reverse the invoice or payslip before changing it.`); return; }
+    setEditingId(s.id); setOverrideOk(false); setOverrideReason("");
+    setForm({ participant_name: s.participant_name, staff_name: s.staff_name, date: s.date, start_time: s.start_time, end_time: s.end_time, support_type: s.support_type || "", support_item_code: s.support_item_code || "", hourly_rate: s.hourly_rate || "", program_type: s.program_type || "Life Skills Program", status: s.status, notes: s.notes || "" });
+    setShowForm(true);
+  };
 
   const eligibility = form.staff_name
     ? checkWorkerEligibility(form.staff_name, form.date, screenings, engagements)
     : { eligible: true, blockers: [] };
-  const canSave = !!form.staff_name && !!form.participant_name && !!form.date && (eligibility.eligible || overrideOk);
+  const conflicts = findRosterConflicts(shifts, form, editingId);
+  const needsOverride = !eligibility.eligible || conflicts.length > 0;
+  const cancelWithoutReason = ["Cancelled", "No Show"].includes(form.status) && !overrideReason.trim();
+  const canSave = !!form.staff_name && !!form.participant_name && !!form.date
+    && (!needsOverride || (overrideOk && overrideReason.trim().length > 0))
+    && !cancelWithoutReason;
 
   const save = async () => {
     if (!canSave) return;
-    if (!eligibility.eligible) {
+    const before = editingId ? shifts.find((s) => s.id === editingId) : null;
+    const me = await base44.auth.me();
+    const detail = describeShiftChange(before, form);
+    const historyEntry = {
+      at: new Date().toISOString(),
+      by: me?.email || "unknown",
+      action: before ? "Edited" : "Created",
+      detail: overrideReason.trim() ? `${detail} · Exception: ${overrideReason.trim()}` : detail,
+    };
+    const payload = {
+      ...form,
+      history: [...(before?.history || []), historyEntry],
+      change_reason: overrideReason.trim() || before?.change_reason || "",
+    };
+    if (needsOverride) {
       logAudit("update", "Shift", editingId || "", `${form.staff_name} → ${form.participant_name}`,
-        `Allocation override: ${eligibility.blockers.join("; ")}`, { category: "security", result: "override" });
+        `Roster exception (${[...eligibility.blockers, ...conflicts].join("; ")}): ${overrideReason.trim()}`,
+        { category: "security", result: "override" });
     }
     if (editingId) {
-      await base44.entities.Shift.update(editingId, form);
+      await base44.entities.Shift.update(editingId, payload);
+      logAudit("update", "Shift", editingId, `${form.staff_name} → ${form.participant_name}`, detail, { category: "record_change" });
     } else {
-      const created = await base44.entities.Shift.create(form);
+      const created = await base44.entities.Shift.create(payload);
+      logAudit("create", "Shift", created?.id || "", `${form.staff_name} → ${form.participant_name}`, `Rostered ${form.date} ${form.start_time}–${form.end_time}`, { category: "record_change" });
       // Attach a blank shift note to the new rostered shift (2027 workbooks)
       attachBlankShiftNotes([created]).catch(() => {});
     }
     setOverrideOk(false);
+    setOverrideReason("");
     setShowForm(false);
     setEditingId(null);
     setForm(EMPTY_FORM);
@@ -178,8 +209,12 @@ export default function Rostering() {
   };
 
   const deleteShift = async (id) => {
+    const s = shifts.find((x) => x.id === id);
+    const lock = shiftLockReason(s);
+    if (lock) { window.alert(`${lock} Reverse the invoice or payslip before deleting it.`); return; }
     if (!window.confirm("Delete this shift?")) return;
     await base44.entities.Shift.delete(id);
+    logAudit("delete", "Shift", id, s ? `${s.staff_name} → ${s.participant_name}` : "", s ? `Deleted shift ${s.date} ${s.start_time}–${s.end_time}` : "", { category: "record_change" });
     load();
   };
 
@@ -550,16 +585,29 @@ export default function Rostering() {
                 <SelectContent>{["Scheduled","Confirmed","Completed","Cancelled","No Show"].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            {form.staff_name && !eligibility.eligible && (
+            {needsOverride && (
               <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-2">
-                <p className="text-xs font-black text-rose-700">Not cleared for allocation</p>
+                <p className="text-xs font-black text-rose-700">
+                  {!eligibility.eligible ? "Not cleared for allocation" : "Roster conflict"}
+                </p>
                 <ul className="text-[11px] text-rose-700 list-disc pl-4 space-y-0.5">
-                  {eligibility.blockers.map((b, i) => <li key={i}>{b}</li>)}
+                  {[...eligibility.blockers, ...conflicts].map((b, i) => <li key={i}>{b}</li>)}
                 </ul>
                 <label className="flex items-center gap-2 text-[11px] font-bold text-rose-800">
                   <input type="checkbox" checked={overrideOk} onChange={(e) => setOverrideOk(e.target.checked)} />
                   Override — record reason in the audit log
                 </label>
+                {overrideOk && (
+                  <Input value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)}
+                    placeholder="Reason for the exception (required)" className="h-8 text-xs bg-white" />
+                )}
+              </div>
+            )}
+            {cancelWithoutReason && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                <p className="text-xs font-black text-amber-800 mb-1">Cancellation reason required</p>
+                <Input value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)}
+                  placeholder="Why is this shift cancelled / no show?" className="h-8 text-xs bg-white" />
               </div>
             )}
             <Button onClick={save} disabled={!canSave} className="w-full rounded-xl font-bold">Save Shift</Button>

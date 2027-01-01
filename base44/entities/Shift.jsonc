@@ -89,6 +89,31 @@
     "notes": {
       "type": "string",
       "title": "Notes"
+    },
+    "change_reason": {
+      "type": "string",
+      "title": "Last Change / Exception Reason"
+    },
+    "history": {
+      "type": "array",
+      "title": "Roster Change History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "required": [
