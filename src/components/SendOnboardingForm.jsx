@@ -51,16 +51,19 @@ export default function SendOnboardingForm({ participantName, onClose }) {
     const me = await base44.auth.me();
     const providerName = me?.businessConfig?.businessName || "NDIS Provider";
 
-    // Create the request first so we have an ID, plus a single-use access token for the link
+    // Create the request first so we have an ID, plus a single-use access token for the link.
+    // The token goes in the URL fragment, which browsers never send to servers or in Referer headers.
     const token = crypto.randomUUID();
+    const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
     const request = await base44.entities.OnboardingRequest.create({
       participant_name: participantName,
       sent_to_email: email,
       status: "Sent",
       access_token: token,
+      token_expires_at: expiresAt,
     });
 
-    const formUrl = `${window.location.origin}/onboarding-form?id=${request.id}&token=${encodeURIComponent(token)}`;
+    const formUrl = `${window.location.origin}/onboarding-form#id=${request.id}&token=${encodeURIComponent(token)}`;
 
     await base44.integrations.Core.SendEmail({
       to: email,

@@ -27,6 +27,9 @@ export default async function (req) {
     if (!record || !record.access_token || record.access_token !== token) {
       return Response.json({ error: 'Invalid link' }, { status: 404 });
     }
+    if (record.token_expires_at && new Date(record.token_expires_at).getTime() < Date.now()) {
+      return Response.json({ error: 'This form link has expired. Please ask for a new link.' }, { status: 410 });
+    }
 
     if (body.action === 'get') {
       return Response.json({ participant_name: record.participant_name || '', status: record.status || 'Sent' });

@@ -24,6 +24,10 @@
       "type": "string",
       "title": "Form Access Token"
     },
+    "token_expires_at": {
+      "type": "string",
+      "title": "Form Link Expiry"
+    },
     "date_of_birth": {
       "type": "string",
       "title": "Date of Birth"

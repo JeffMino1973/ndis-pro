@@ -26,9 +26,22 @@ function Section({ title }) {
 }
 
 export default function OnboardingPublicForm() {
-  const params = new URLSearchParams(window.location.search);
-  const requestId = params.get("id");
-  const accessToken = params.get("token") || "";
+  // The access token is delivered in the URL fragment (never sent to servers or in Referer),
+  // and is read once here. The fragment is then stripped from the address bar.
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const requestId = hashParams.get("id") || new URLSearchParams(window.location.search).get("id");
+  const accessToken = hashParams.get("token") || "";
+
+  useEffect(() => {
+    const meta = document.createElement("meta");
+    meta.name = "referrer";
+    meta.content = "no-referrer";
+    document.head.appendChild(meta);
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    return () => meta.remove();
+  }, []);
 
   const [loading, setLoading] = useState(true);
   const [request, setRequest] = useState(null);
@@ -82,7 +95,7 @@ export default function OnboardingPublicForm() {
       id: requestId,
       token: accessToken,
       data: { ...form, consent_date: form.consent_date || new Date().toISOString().slice(0, 10) },
-    }).catch(() => null);
+    }).catch((err) => ({ data: { error: err?.response?.data?.error } }));
     if (res?.data?.ok) {
       setSubmitted(true);
     } else {
