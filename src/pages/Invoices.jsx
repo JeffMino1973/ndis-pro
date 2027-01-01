@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { invoiceRecipientEmail } from "@/utils/invoiceRecipient";
+import { validateInvoice } from "@/utils/invoiceIntegrity";
 
 const statusColor = {
   Draft: "bg-slate-100 text-slate-700",
@@ -119,6 +120,14 @@ export default function Invoices() {
   };
 
   const handleSave = async (status = "Draft") => {
+    if (status !== "Draft") {
+      const issues = validateInvoice({ ...form, id: editingId, status, total }, invoices, participants)
+        .filter((i) => i.level === "error");
+      if (issues.length > 0) {
+        window.alert(`This invoice can't be sent yet:\n\n• ${issues.map((i) => i.message).join("\n• ")}`);
+        return;
+      }
+    }
     if (editingId) {
       await base44.entities.Invoice.update(editingId, { ...form, status, subtotal, gst, total });
     } else {

@@ -92,6 +92,7 @@ const ADMIN_NAV_SECTIONS = [
       { path: "/rp-register", label: "RP Authorisations", icon: ShieldAlert },
       { path: "/feedback-register", label: "Feedback Register", icon: MessageSquareWarning },
       { path: "/plan-management", label: "Plan Management", icon: Wallet },
+      { path: "/invoice-integrity", label: "Claims Integrity", icon: ShieldCheck },
       { path: "/data-export", label: "Data Export", icon: Database },
       { path: "/nav-admin", label: "Menu Permissions", icon: Settings },
       { path: "/policy-manual", label: "Policy Manual", icon: ClipboardList },

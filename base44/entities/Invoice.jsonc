@@ -97,6 +97,44 @@
     "acknowledged_at": {
       "type": "string",
       "title": "Acknowledged At"
+    },
+    "claim_reference": {
+      "type": "string",
+      "title": "Claim / Remittance Reference"
+    },
+    "paid_amount": {
+      "type": "number",
+      "title": "Amount Paid"
+    },
+    "paid_date": {
+      "type": "string",
+      "title": "Paid Date",
+      "format": "date"
+    },
+    "rejection_reason": {
+      "type": "string",
+      "title": "Rejection Reason"
+    },
+    "payment_history": {
+      "type": "array",
+      "title": "Claim & Payment History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      }
     }
   },
   "required": [
