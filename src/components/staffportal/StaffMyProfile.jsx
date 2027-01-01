@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { esc } from "@/utils/escapeHtml";
 
 export default function StaffMyProfile({ staffRecord, user, onUpdated }) {
   const [editing, setEditing] = useState(false);
@@ -71,20 +72,20 @@ export default function StaffMyProfile({ staffRecord, user, onUpdated }) {
     <div style="padding: 0 24px 32px;">
       <div class="card">
         <div style="display:flex; align-items: flex-start; gap: 20px; flex-wrap: wrap;">
-          ${photo ? `<img src="${photo}" class="photo" alt="${name}" />` : `<div style="width:120px;height:120px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#1d4ed8;margin-top:-60px;border:4px solid white;">${name.charAt(0)}</div>`}
+          ${photo ? `<img src="${esc(photo)}" class="photo" alt="${esc(name)}" />` : `<div style="width:120px;height:120px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#1d4ed8;margin-top:-60px;border:4px solid white;">${esc(name.charAt(0))}</div>`}
           <div style="flex:1; padding-top: 8px;">
             <div style="display:flex; align-items:center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px;">
-              <h1>${name}</h1>
+              <h1>${esc(name)}</h1>
               <span class="badge">✓ Verified Worker</span>
             </div>
-            <p style="font-size:16px; color:#3b82f6; font-weight:600; margin:4px 0;">${role}</p>
-            ${phone ? `<p style="font-size:13px; color:#64748b; margin:2px 0;">📞 ${phone}</p>` : ""}
-            ${email ? `<p style="font-size:13px; color:#64748b; margin:2px 0;">✉️ ${email}</p>` : ""}
-            ${address ? `<p style="font-size:13px; color:#64748b; margin:2px 0;">📍 ${address}</p>` : ""}
+            <p style="font-size:16px; color:#3b82f6; font-weight:600; margin:4px 0;">${esc(role)}</p>
+            ${phone ? `<p style="font-size:13px; color:#64748b; margin:2px 0;">📞 ${esc(phone)}</p>` : ""}
+            ${email ? `<p style="font-size:13px; color:#64748b; margin:2px 0;">✉️ ${esc(email)}</p>` : ""}
+            ${address ? `<p style="font-size:13px; color:#64748b; margin:2px 0;">📍 ${esc(address)}</p>` : ""}
           </div>
         </div>
-        ${bio ? `<div class="section"><p class="label">About</p><p style="font-size:14px; color:#475569; line-height:1.7; margin-top:8px;">${bio}</p></div>` : ""}
-        ${languages ? `<div class="section"><div class="grid"><div><p class="label">Languages</p><p class="value">${languages}</p></div></div></div>` : ""}
+        ${bio ? `<div class="section"><p class="label">About</p><p style="font-size:14px; color:#475569; line-height:1.7; margin-top:8px;">${esc(bio)}</p></div>` : ""}
+        ${languages ? `<div class="section"><div class="grid"><div><p class="label">Languages</p><p class="value">${esc(languages)}</p></div></div></div>` : ""}
       </div>
     </div>
     <footer>SZ-Jie Support Services &nbsp;·&nbsp; NDIS Registered Provider &nbsp;·&nbsp; Sydney NSW</footer>

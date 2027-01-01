@@ -1,6 +1,9 @@
+import { esc } from "@/utils/escapeHtml";
+
 /**
  * Generates a rich A4-style HTML document for a staff profile.
  * Used for both Print / Save PDF and Email Profile.
+ * Every profile field is HTML-escaped so edited text cannot inject markup.
  */
 export function buildProfileHTML({ data, photoUrl, gradientFrom, gradientTo, profileUrl, firstName }) {
   // Build services as a 2-column table for email client compatibility
@@ -13,14 +16,14 @@ export function buildProfileHTML({ data, photoUrl, gradientFrom, gradientTo, pro
       <tr>
         <td style="width:50%;padding:6px;vertical-align:top;">
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;">
-            <div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px;">${left.title}</div>
-            <div style="font-size:12px;color:#64748b;line-height:1.5;">${left.desc}</div>
+            <div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px;">${esc(left.title)}</div>
+            <div style="font-size:12px;color:#64748b;line-height:1.5;">${esc(left.desc)}</div>
           </div>
         </td>
         <td style="width:50%;padding:6px;vertical-align:top;">
           ${right ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;">
-            <div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px;">${right.title}</div>
-            <div style="font-size:12px;color:#64748b;line-height:1.5;">${right.desc}</div>
+            <div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px;">${esc(right.title)}</div>
+            <div style="font-size:12px;color:#64748b;line-height:1.5;">${esc(right.desc)}</div>
           </div>` : ''}
         </td>
       </tr>
@@ -32,20 +35,20 @@ export function buildProfileHTML({ data, photoUrl, gradientFrom, gradientTo, pro
     <div style="display:flex;align-items:flex-start;gap:14px;padding:10px 0;border-bottom:1px solid #f1f5f9;">
       <div style="width:36px;height:36px;background:#f1f5f9;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;">🎓</div>
       <div>
-        <div style="font-size:13px;font-weight:700;color:#1e293b;">${q.title}</div>
-        <div style="font-size:12px;color:#64748b;margin-top:2px;">${q.sub}</div>
+        <div style="font-size:13px;font-weight:700;color:#1e293b;">${esc(q.title)}</div>
+        <div style="font-size:12px;color:#64748b;margin-top:2px;">${esc(q.sub)}</div>
       </div>
     </div>
   `).join("");
 
   const valuesHTML = (data.values || []).map(v => `
-    <span style="background:#e0e7ff;color:#3730a3;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin:3px;display:inline-block;">${v}</span>
+    <span style="background:#e0e7ff;color:#3730a3;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin:3px;display:inline-block;">${esc(v)}</span>
   `).join("");
 
   const availHTML = (data.availability || []).map(a => `
     <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e0e7ff;">
-      <span style="font-size:12px;color:#475569;font-weight:600;">${a.day}</span>
-      <span style="font-size:12px;color:#1d4ed8;font-weight:700;">${a.time}</span>
+      <span style="font-size:12px;color:#475569;font-weight:600;">${esc(a.day)}</span>
+      <span style="font-size:12px;color:#1d4ed8;font-weight:700;">${esc(a.time)}</span>
     </div>
   `).join("");
 
@@ -53,7 +56,7 @@ export function buildProfileHTML({ data, photoUrl, gradientFrom, gradientTo, pro
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>${data.name} — Support Worker Profile</title>
+  <title>${esc(data.name)} — Support Worker Profile</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -71,7 +74,7 @@ export function buildProfileHTML({ data, photoUrl, gradientFrom, gradientTo, pro
     }
     .hero {
       height: 90px;
-      background: linear-gradient(135deg, ${gradientFrom} 0%, ${gradientTo} 100%);
+      background: linear-gradient(135deg, ${esc(gradientFrom)} 0%, ${esc(gradientTo)} 100%);
     }
     .profile-header {
       padding: 0 32px 24px;
@@ -136,11 +139,11 @@ export function buildProfileHTML({ data, photoUrl, gradientFrom, gradientTo, pro
   <div class="page">
     <div class="hero"></div>
     <div class="profile-header">
-      <div class="avatar"><img src="${photoUrl}" alt="${data.name}" /></div>
+      <div class="avatar"><img src="${esc(photoUrl)}" alt="${esc(data.name)}" /></div>
       <div class="name-block">
-        <h1>${data.name} <span class="verified">✓ Verified Provider</span></h1>
-        <div class="title">${data.title}</div>
-        <div class="location">📍 ${data.location}</div>
+        <h1>${esc(data.name)} <span class="verified">✓ Verified Provider</span></h1>
+        <div class="title">${esc(data.title)}</div>
+        <div class="location">📍 ${esc(data.location)}</div>
       </div>
     </div>
 
@@ -150,13 +153,13 @@ export function buildProfileHTML({ data, photoUrl, gradientFrom, gradientTo, pro
         <div class="card">
           <div class="card-title">Contact Details</div>
           <div class="contact-label">Address</div>
-          <div class="contact-value">${data.address || ''}</div>
+          <div class="contact-value">${esc(data.address || '')}</div>
           <div class="contact-label">Phone</div>
-          <div class="contact-value">${data.phone || ''}</div>
+          <div class="contact-value">${esc(data.phone || '')}</div>
           <div class="contact-label">Email</div>
-          <div class="contact-value">${data.email || ''}</div>
+          <div class="contact-value">${esc(data.email || '')}</div>
           <div class="contact-label">Languages</div>
-          <div class="contact-value">${data.languages || ''}</div>
+          <div class="contact-value">${esc(data.languages || '')}</div>
         </div>
 
         <div class="card">
@@ -173,9 +176,9 @@ export function buildProfileHTML({ data, photoUrl, gradientFrom, gradientTo, pro
       <!-- Main content -->
       <div class="main">
         <div style="margin-bottom:16px;">
-          <div class="section-title">About ${firstName}</div>
-          <p class="about-text">${data.bio1 || ''}</p>
-          ${data.bio2 ? `<p class="about-text">${data.bio2}</p>` : ''}
+          <div class="section-title">About ${esc(firstName)}</div>
+          <p class="about-text">${esc(data.bio1 || '')}</p>
+          ${data.bio2 ? `<p class="about-text">${esc(data.bio2)}</p>` : ''}
         </div>
 
         <div style="margin-bottom:16px;">
@@ -190,7 +193,7 @@ export function buildProfileHTML({ data, photoUrl, gradientFrom, gradientTo, pro
 
         ${profileUrl ? `
         <div style="margin-top:20px;text-align:center;">
-          <a href="${profileUrl}" style="display:inline-block;background:#2563eb;color:white;padding:10px 28px;border-radius:8px;font-weight:700;font-size:13px;text-decoration:none;">View Full Profile →</a>
+          <a href="${esc(profileUrl)}" style="display:inline-block;background:#2563eb;color:white;padding:10px 28px;border-radius:8px;font-weight:700;font-size:13px;text-decoration:none;">View Full Profile →</a>
         </div>
         ` : ''}
       </div>
