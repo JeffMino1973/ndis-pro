@@ -54,6 +54,7 @@ import WorkerScreening from './pages/WorkerScreening';
 import RestrictivePracticeRegister from './pages/RestrictivePracticeRegister';
 import FeedbackForm from './pages/FeedbackForm';
 import FeedbackRegister from './pages/FeedbackRegister';
+import PlanManagement from './pages/PlanManagement';
 import DataExport from './pages/DataExport';
 import GoalSettingBuilder from './pages/GoalSettingBuilder';
 import RosterBilling from './pages/RosterBilling';
@@ -131,6 +132,7 @@ const AuthenticatedApp = () => {
       <Route path="/worker-screening" element={<WorkerScreening />} />
       <Route path="/rp-register" element={<RestrictivePracticeRegister />} />
       <Route path="/feedback-register" element={<FeedbackRegister />} />
+      <Route path="/plan-management" element={<PlanManagement />} />
       <Route path="/data-export" element={<DataExport />} />
       <Route path="/goal-setting-builder" element={<GoalSettingBuilder />} />
       <Route path="/roster-billing" element={<RosterBilling />} />

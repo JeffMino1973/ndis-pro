@@ -72,6 +72,77 @@
     "signature_ip": {
       "type": "string",
       "title": "Signature IP"
+    },
+    "agreement_number": {
+      "type": "string",
+      "title": "Agreement Number"
+    },
+    "plan_number": {
+      "type": "string",
+      "title": "NDIS Plan Number"
+    },
+    "plan_start_date": {
+      "type": "string",
+      "title": "Plan Start Date",
+      "format": "date"
+    },
+    "plan_end_date": {
+      "type": "string",
+      "title": "Plan End Date",
+      "format": "date"
+    },
+    "plan_manager_name": {
+      "type": "string",
+      "title": "Plan Manager Name"
+    },
+    "plan_manager_email": {
+      "type": "string",
+      "title": "Plan Manager Email"
+    },
+    "representative_name": {
+      "type": "string",
+      "title": "Representative Name"
+    },
+    "representative_relationship": {
+      "type": "string",
+      "title": "Representative Relationship"
+    },
+    "signed_by_representative": {
+      "type": "string",
+      "title": "Signed By Representative"
+    },
+    "signed_date": {
+      "type": "string",
+      "title": "Signed Date",
+      "format": "date"
+    },
+    "cancellation_notice": {
+      "type": "string",
+      "title": "Cancellation Notice Period",
+      "default": "7 days"
+    },
+    "review_date": {
+      "type": "string",
+      "title": "Agreement Review Date",
+      "format": "date"
+    },
+    "history": {
+      "type": "array",
+      "title": "Agreement History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "required": [

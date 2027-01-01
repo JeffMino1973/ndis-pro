@@ -66,11 +66,20 @@ export default function ServiceAgreements() {
     setForm((prev) => ({ ...prev, services: prev.services.filter((_, idx) => idx !== i) }));
   };
 
-  const EMPTY_FORM = { participant_name: "", start_date: "", end_date: "", services: [{ ndis_code: "", description: "", category: "Core Support", hours: 1, rate: 0, amount: 0 }], status: "Draft" };
+  const EMPTY_FORM = {
+    participant_name: "", start_date: "", end_date: "",
+    services: [{ ndis_code: "", description: "", category: "Core Support", hours: 1, rate: 0, amount: 0 }],
+    status: "Draft",
+    agreement_number: "", plan_number: "", plan_start_date: "", plan_end_date: "",
+    plan_manager_name: "", plan_manager_email: "",
+    representative_name: "", representative_relationship: "",
+    signed_by: "", signed_by_representative: "", signed_date: "",
+    cancellation_notice: "7 days", review_date: "", history: [],
+  };
 
   const openEdit = (a) => {
     setEditingId(a.id);
-    setForm({ participant_name: a.participant_name, start_date: a.start_date || "", end_date: a.end_date || "", services: a.services || [], status: a.status });
+    setForm({ ...EMPTY_FORM, ...a, services: a.services || [], history: a.history || [] });
     setShowForm(true);
   };
 
@@ -81,10 +90,40 @@ export default function ServiceAgreements() {
   };
 
   const handleSave = async () => {
+    if (form.status === "Active") {
+      if (!form.start_date || !form.end_date) { window.alert("An Active agreement needs a start and end date."); return; }
+      if (!(form.services || []).some((s) => s.ndis_code || s.support_item_code)) {
+        window.alert("Add at least one support item with an NDIS code before activating the agreement.");
+        return;
+      }
+      if (!form.signed_by && !form.signed_by_representative) {
+        window.alert("An Active agreement must be signed — record who signed it and the date.");
+        return;
+      }
+      if (!form.signed_date) { window.alert("Record the date the agreement was signed."); return; }
+    }
+    if (form.start_date && form.end_date && form.end_date < form.start_date) {
+      window.alert("The agreement end date cannot be before the start date.");
+      return;
+    }
+    if (form.plan_end_date && form.end_date && form.end_date > form.plan_end_date) {
+      window.alert(`The agreement end date cannot go past the plan end date (${form.plan_end_date}).`);
+      return;
+    }
+    if (form.plan_start_date && form.start_date && form.start_date < form.plan_start_date) {
+      window.alert(`The agreement cannot start before the plan start date (${form.plan_start_date}).`);
+      return;
+    }
+    const me = await base44.auth.me();
+    const before = editingId ? agreements.find((a) => a.id === editingId) : null;
+    const action = before
+      ? (before.status !== form.status ? `Status: ${before.status} → ${form.status}` : "Agreement updated")
+      : `Agreement created (${form.status})`;
+    const payload = { ...form, history: [...(before?.history || []), { at: new Date().toISOString(), by: me?.email || "", action }] };
     if (editingId) {
-      await base44.entities.ServiceAgreement.update(editingId, form);
+      await base44.entities.ServiceAgreement.update(editingId, payload);
     } else {
-      await base44.entities.ServiceAgreement.create(form);
+      await base44.entities.ServiceAgreement.create(payload);
     }
     setShowForm(false);
     setEditingId(null);
@@ -214,6 +253,35 @@ export default function ServiceAgreements() {
               <div className="mt-3 p-4 bg-primary/5 rounded-xl flex justify-between">
                 <span className="text-sm font-bold text-muted-foreground">Total Agreement Value</span>
                 <span className="text-lg font-black text-primary">${form.services.reduce((a, s) => a + (s.amount || 0), 0).toFixed(2)}</span>
+              </div>
+            </div>
+
+            <div className="border-t border-border pt-4 space-y-4">
+              <p className="text-sm font-bold">Plan & Agreement Details</p>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Status</Label>
+                  <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>{["Draft", "Active", "Expired", "Terminated"].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div><Label>Agreement Number</Label><Input value={form.agreement_number || ""} onChange={(e) => setForm({ ...form, agreement_number: e.target.value })} /></div>
+                <div><Label>NDIS Plan Number</Label><Input value={form.plan_number || ""} onChange={(e) => setForm({ ...form, plan_number: e.target.value })} /></div>
+                <div><Label>Cancellation Notice</Label><Input value={form.cancellation_notice || ""} onChange={(e) => setForm({ ...form, cancellation_notice: e.target.value })} placeholder="e.g. 7 days" /></div>
+                <div><Label>Plan Start Date</Label><Input type="date" value={form.plan_start_date || ""} onChange={(e) => setForm({ ...form, plan_start_date: e.target.value })} /></div>
+                <div><Label>Plan End Date</Label><Input type="date" value={form.plan_end_date || ""} onChange={(e) => setForm({ ...form, plan_end_date: e.target.value })} /></div>
+                <div><Label>Plan Manager Name</Label><Input value={form.plan_manager_name || ""} onChange={(e) => setForm({ ...form, plan_manager_name: e.target.value })} /></div>
+                <div><Label>Plan Manager Email</Label><Input value={form.plan_manager_email || ""} onChange={(e) => setForm({ ...form, plan_manager_email: e.target.value })} /></div>
+                <div><Label>Agreement Review Date</Label><Input type="date" value={form.review_date || ""} onChange={(e) => setForm({ ...form, review_date: e.target.value })} /></div>
+              </div>
+              <p className="text-sm font-bold">Signing</p>
+              <div className="grid grid-cols-2 gap-4">
+                <div><Label>Signed By (Participant)</Label><Input value={form.signed_by || ""} onChange={(e) => setForm({ ...form, signed_by: e.target.value })} /></div>
+                <div><Label>Signed Date</Label><Input type="date" value={form.signed_date || ""} onChange={(e) => setForm({ ...form, signed_date: e.target.value })} /></div>
+                <div><Label>Representative Name</Label><Input value={form.representative_name || ""} onChange={(e) => setForm({ ...form, representative_name: e.target.value })} /></div>
+                <div><Label>Representative Relationship</Label><Input value={form.representative_relationship || ""} onChange={(e) => setForm({ ...form, representative_relationship: e.target.value })} /></div>
+                <div><Label>Signed By Representative</Label><Input value={form.signed_by_representative || ""} onChange={(e) => setForm({ ...form, signed_by_representative: e.target.value })} /></div>
               </div>
             </div>
 
