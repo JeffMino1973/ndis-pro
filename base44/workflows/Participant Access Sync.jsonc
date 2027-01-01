@@ -1,0 +1,45 @@
+{
+  "name": "Participant Access Sync",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "participant_access_sync",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sync_participant_access": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "syncParticipantAccess",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Re-check participant portal access",
+            "description": "Removes access past its end date"
+          }
+        }
+      }
+    ]
+  },
+  "description": "Daily re-check of participant portal access so expired or revoked grants drop off automatically",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 2 * * *",
+      "one_time_date": null,
+      "timezone": "Australia/Sydney",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

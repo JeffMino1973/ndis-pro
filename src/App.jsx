@@ -60,6 +60,7 @@ import Gmail from './pages/Gmail';
 import StaffTraining from './pages/StaffTraining';
 import LMSAdmin from './pages/LMSAdmin';
 import StudentPortal from './pages/StudentPortal';
+import ParticipantPortalGate from './components/ParticipantPortalGate';
 import TrainingDashboard from './pages/TrainingDashboard';
 import ComplianceDashboard from './pages/ComplianceDashboard';
 
@@ -165,6 +166,7 @@ function App() {
           <Route path="/" element={<PublicWebsite />} />
           <Route path="/innovation" element={<InnovationPage />} />
           <Route path="/student-portal" element={<StudentPortal />} />
+          <Route path="/my-portal" element={<AuthProvider><ParticipantPortalGate /></AuthProvider>} />
 
           <Route path="/dashboard/*" element={
             <AuthProvider>

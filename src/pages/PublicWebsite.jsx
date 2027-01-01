@@ -76,6 +76,9 @@ export default function PublicWebsite() {
             <a href="/dashboard/" className="bg-slate-700 border border-slate-500 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-slate-600 transition">
               Admin Login
             </a>
+            <a href="/my-portal" className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+              Participant Login
+            </a>
           </div>
         </div>
       </nav>
@@ -483,6 +486,7 @@ export default function PublicWebsite() {
               <div className="flex flex-col items-end gap-1">
                 <a href="/dashboard/" className="text-sm text-slate-400 hover:text-white transition underline">Staff Login</a>
                 <a href="/dashboard/" className="text-sm text-slate-400 hover:text-white transition underline">Admin Login</a>
+                <a href="/my-portal" className="text-sm text-slate-400 hover:text-white transition underline">Participant Login</a>
                 <a href="/student-portal" className="text-sm text-slate-400 hover:text-white transition underline">Student Portal</a>
                 <a href="/innovation" className="text-sm text-slate-400 hover:text-white transition underline">Innovation</a>
               </div>

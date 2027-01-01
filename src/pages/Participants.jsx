@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import ParticipantForm from "../components/ParticipantForm";
 import ParticipantDetail from "../components/ParticipantDetail";
+import ParticipantAccessPanel from "../components/participants/ParticipantAccessPanel";
 import { formatDate } from "@/lib/utils";
 
 export default function Participants() {
@@ -90,6 +91,8 @@ export default function Participants() {
           className="pl-10 rounded-xl"
         />
       </div>
+
+      {currentUser?.role === "admin" && <ParticipantAccessPanel />}
 
       {loading ? (
         <div className="flex items-center justify-center h-40">
