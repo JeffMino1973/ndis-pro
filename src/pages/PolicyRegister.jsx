@@ -135,7 +135,7 @@ export default function PolicyRegister() {
     const s = search.toLowerCase();
     const match = !s || r.policy_id?.toLowerCase().includes(s) || r.title?.toLowerCase().includes(s) || r.category?.toLowerCase().includes(s);
     return match && (filterState === "all" || r.state === filterState);
-  });
+  }).sort((a, b) => (a.policy_id || "").localeCompare(b.policy_id || ""));
 
   if (loading) return <div className="flex justify-center py-16"><Loader2 size={26} className="animate-spin text-muted-foreground" /></div>;
 
@@ -192,7 +192,7 @@ export default function PolicyRegister() {
                 <Field label="Effective date"><input type="date" className={inputCls} value={editing.effective_date} onChange={(e) => set("effective_date", e.target.value)} /></Field>
                 <Field label="Review date"><input type="date" className={inputCls} value={editing.review_date} onChange={(e) => set("review_date", e.target.value)} /></Field>
                 <Field label="Source reference"><input className={inputCls} value={editing.source_ref} onChange={(e) => set("source_ref", e.target.value)} /></Field>
-                <Field label="Document URL"><input className={inputCls} value={editing.file_url} onChange={(e) => set("file_url", e.target.value)} /></Field>
+                <Field label="Document file (private storage reference)"><input className={inputCls} value={editing.file_url} onChange={(e) => set("file_url", e.target.value)} /></Field>
                 <Field label="Acknowledge by (staff due date)"><input type="date" className={inputCls} value={editing.acknowledge_by} onChange={(e) => set("acknowledge_by", e.target.value)} /></Field>
               </div>
               <label className="flex items-center gap-2 text-xs font-bold">
