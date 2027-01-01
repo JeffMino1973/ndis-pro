@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Loader2, CheckCircle2, ExternalLink, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
+import { openPrivateFile } from "@/utils/privateFile";
 
 export default function StaffPolicies({ user }) {
   const [policies, setPolicies] = useState([]);
@@ -82,9 +83,7 @@ export default function StaffPolicies({ user }) {
                     </span>
                   )}
                   {p.file_url && (
-                    <a href={p.file_url} target="_blank" rel="noopener noreferrer">
-                      <Button size="sm" variant="outline" className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Read</Button>
-                    </a>
+                    <Button size="sm" variant="outline" onClick={() => openPrivateFile(p.file_url)} className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Read</Button>
                   )}
                   {done ? (
                     <span className="text-[10px] font-black text-emerald-600 flex items-center gap-1"><CheckCircle2 size={12} /> Acknowledged</span>
@@ -109,9 +108,7 @@ export default function StaffPolicies({ user }) {
                 <p className="font-bold text-xs truncate">{p.policy_id} · {p.title} (v{p.version})</p>
               </div>
               {p.file_url && (
-                <a href={p.file_url} target="_blank" rel="noopener noreferrer">
-                  <Button size="sm" variant="outline" className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Open</Button>
-                </a>
+                <Button size="sm" variant="outline" onClick={() => openPrivateFile(p.file_url)} className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Open</Button>
               )}
             </div>
           ))}

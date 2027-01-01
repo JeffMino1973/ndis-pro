@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { formatDate } from "@/lib/utils";
 import ReconcilePanel from "@/components/policy/ReconcilePanel";
+import { openPrivateFile } from "@/utils/privateFile";
 
 const STATES = ["Unreviewed", "Reviewed", "Approved", "Published", "Superseded", "Withdrawn"];
 const EMPTY = {
@@ -238,9 +239,7 @@ export default function PolicyRegister() {
                         r.state === "Withdrawn" ? "bg-rose-100 text-rose-700" : "bg-secondary text-muted-foreground"
                       }`}>{r.state}</span>
                       {r.file_url && (
-                        <a href={r.file_url} target="_blank" rel="noopener noreferrer">
-                          <Button size="sm" variant="outline" className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Open</Button>
-                        </a>
+                        <Button size="sm" variant="outline" onClick={() => openPrivateFile(r.file_url)} className="rounded-xl text-xs font-bold h-7 px-2 gap-1"><ExternalLink size={11} /> Open</Button>
                       )}
                       <Button size="sm" variant="outline" onClick={() => openEdit(r)} className="rounded-xl text-xs font-bold h-7 px-2">Edit</Button>
                     </div>
