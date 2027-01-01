@@ -146,8 +146,8 @@
     "read": {
       "$or": [
         {
-          "user_condition": {
-            "role": "user"
+          "data.participant_name": {
+            "$in": "{{user.data.assigned_participant_names}}"
           }
         },
         {
@@ -160,8 +160,8 @@
     "create": {
       "$or": [
         {
-          "user_condition": {
-            "role": "user"
+          "data.participant_name": {
+            "$in": "{{user.data.assigned_participant_names}}"
           }
         },
         {
@@ -174,8 +174,8 @@
     "update": {
       "$or": [
         {
-          "user_condition": {
-            "role": "user"
+          "data.participant_name": {
+            "$in": "{{user.data.assigned_participant_names}}"
           }
         },
         {

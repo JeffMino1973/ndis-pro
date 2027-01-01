@@ -229,8 +229,8 @@
     "read": {
       "$or": [
         {
-          "user_condition": {
-            "role": "user"
+          "id": {
+            "$in": "{{user.data.assigned_participant_ids}}"
           }
         },
         {

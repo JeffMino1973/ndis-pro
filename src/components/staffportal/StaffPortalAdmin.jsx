@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { Settings, Users, Check, Loader2, ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
+import { Settings, Users, Check, Loader2, ChevronDown, ChevronUp, ShieldCheck, Mail, UserCheck, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ALL_PORTAL_FEATURES } from "@/pages/StaffPortal";
@@ -9,22 +9,48 @@ import StaffComplianceReview from "@/components/staffportal/StaffComplianceRevie
 export default function StaffPortalAdmin() {
   const [staffList, setStaffList] = useState([]);
   const [participants, setParticipants] = useState([]);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(null);
   const [saving, setSaving] = useState(null);
+  const [saveMsg, setSaveMsg] = useState(null);
+  const [inviting, setInviting] = useState(null);
+  const [inviteMsg, setInviteMsg] = useState(null);
 
   useEffect(() => {
     async function load() {
-      const [staff, parts] = await Promise.all([
+      const [staff, parts, allUsers] = await Promise.all([
         base44.entities.StaffMember.list(),
         base44.entities.Participant.list(),
+        base44.entities.User.list(),
       ]);
       setStaffList(staff);
       setParticipants(parts);
+      setUsers(allUsers || []);
       setLoading(false);
     }
     load();
   }, []);
+
+  const loginFor = (staff) => {
+    const email = (staff.email || "").trim().toLowerCase();
+    if (!email) return null;
+    return users.find(u => (u.email || "").toLowerCase() === email) || null;
+  };
+
+  const inviteLogin = async (staff) => {
+    const email = (staff.email || "").trim();
+    if (!email) return;
+    setInviting(staff.id);
+    setInviteMsg(null);
+    try {
+      await base44.users.inviteUser(email, "user");
+      setInviteMsg({ staffId: staff.id, ok: true, text: `Login invite sent to ${email}` });
+    } catch (e) {
+      setInviteMsg({ staffId: staff.id, ok: false, text: e.message || "Could not send invite" });
+    }
+    setInviting(null);
+  };
 
   const toggleFeature = (staffId, featureId) => {
     setStaffList(prev => prev.map(s => {
@@ -50,10 +76,22 @@ export default function StaffPortalAdmin() {
 
   const saveStaff = async (staff) => {
     setSaving(staff.id);
+    setSaveMsg(null);
     await base44.entities.StaffMember.update(staff.id, {
       portal_features: staff.portal_features || [],
       linked_participant_ids: staff.linked_participant_ids || [],
     });
+    const res = await base44.functions.invoke("syncStaffAssignment", { staffId: staff.id });
+    const data = res?.data || {};
+    if (data.synced) {
+      setSaveMsg({ staffId: staff.id, ok: true, text: "Saved — this worker can now only see the participants ticked here." });
+    } else if (data.reason === "no_login") {
+      setSaveMsg({ staffId: staff.id, ok: false, text: "Saved, but this staff member has no login yet — invite them below, then save again." });
+    } else if (data.reason === "no_email") {
+      setSaveMsg({ staffId: staff.id, ok: false, text: "Saved, but this staff member has no email address, so access can't be linked to a login." });
+    } else {
+      setSaveMsg({ staffId: staff.id, ok: false, text: "Saved, but the login link could not be updated. Try again." });
+    }
     setSaving(null);
   };
 
@@ -77,7 +115,8 @@ export default function StaffPortalAdmin() {
             <h3 className="font-black text-base">Staff Portal Access Control</h3>
           </div>
           <p className="text-sm text-muted-foreground mb-4">
-            For each staff member, choose which portal features they can access and which participants are linked to them.
+            For each staff member, choose which portal features they can access and which participants they are assigned to.
+            A worker only ever sees the participants assigned to them — their record, shifts and shift notes.
           </p>
 
           {staffList.map(staff => (
@@ -101,6 +140,41 @@ export default function StaffPortalAdmin() {
 
               {expanded === staff.id && (
                 <div className="border-t border-border p-4 space-y-5">
+                  <div>
+                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-3">
+                      <UserCheck size={10} className="inline mr-1" />Login Access
+                    </p>
+                    {!staff.email ? (
+                      <div className="flex items-center gap-2 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                        <AlertTriangle size={13} /> No email on this staff profile — add one on the Staff page first.
+                      </div>
+                    ) : loginFor(staff) ? (
+                      <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                        <UserCheck size={13} /> Login active · {staff.email} ({loginFor(staff).role === "admin" ? "Administrator" : "Support Worker"})
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-xs font-bold text-slate-600 bg-secondary rounded-xl px-3 py-2">
+                          <Mail size={13} /> No login yet for {staff.email}
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => inviteLogin(staff)}
+                          disabled={inviting === staff.id}
+                          className="rounded-xl font-bold text-xs gap-2"
+                        >
+                          {inviting === staff.id
+                            ? <><Loader2 size={12} className="animate-spin" /> Sending…</>
+                            : <><Mail size={12} /> Send Login Invite</>}
+                        </Button>
+                        {inviteMsg?.staffId === staff.id && (
+                          <p className={`text-xs font-bold ${inviteMsg.ok ? "text-emerald-600" : "text-rose-600"}`}>{inviteMsg.text}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
                   <div>
                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-3">Portal Features</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -153,6 +227,9 @@ export default function StaffPortalAdmin() {
                   >
                     {saving === staff.id ? <><Loader2 size={12} className="animate-spin" /> Saving…</> : <><Check size={12} /> Save Changes</>}
                   </Button>
+                  {saveMsg?.staffId === staff.id && (
+                    <p className={`text-xs font-bold ${saveMsg.ok ? "text-emerald-600" : "text-amber-600"}`}>{saveMsg.text}</p>
+                  )}
                 </div>
               )}
             </div>

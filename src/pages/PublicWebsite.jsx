@@ -73,6 +73,9 @@ export default function PublicWebsite() {
             <a href="/dashboard/" className="bg-white text-slate-800 text-xs font-bold px-4 py-2 rounded-lg hover:bg-slate-100 transition">
               Staff Login
             </a>
+            <a href="/dashboard/" className="bg-slate-700 border border-slate-500 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-slate-600 transition">
+              Admin Login
+            </a>
           </div>
         </div>
       </nav>
@@ -478,7 +481,8 @@ export default function PublicWebsite() {
                 <a href="tel:0401343876" className="text-white font-bold hover:underline">0401 343 876</a>
               </p>
               <div className="flex flex-col items-end gap-1">
-                <a href="/dashboard/" className="text-sm text-slate-400 hover:text-white transition underline">Staff Portal</a>
+                <a href="/dashboard/" className="text-sm text-slate-400 hover:text-white transition underline">Staff Login</a>
+                <a href="/dashboard/" className="text-sm text-slate-400 hover:text-white transition underline">Admin Login</a>
                 <a href="/student-portal" className="text-sm text-slate-400 hover:text-white transition underline">Student Portal</a>
                 <a href="/innovation" className="text-sm text-slate-400 hover:text-white transition underline">Innovation</a>
               </div>

@@ -7,6 +7,36 @@
         "admin",
         "user"
       ]
+    },
+    "assigned_participant_ids": {
+      "type": "array",
+      "title": "Assigned Participant IDs",
+      "description": "Participants this user is assigned to work with (set by an admin)",
+      "items": {
+        "type": "string"
+      },
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "assigned_participant_names": {
+      "type": "array",
+      "title": "Assigned Participant Names",
+      "description": "Names of the participants this user is assigned to (set by an admin)",
+      "items": {
+        "type": "string"
+      },
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     }
   },
   "required": [
