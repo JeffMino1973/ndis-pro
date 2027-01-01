@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { escapeDeep } from "@/utils/escapeHtml";
 import { ndisItemFor } from "@/utils/ndisItems";
 import { invoiceRecipientEmail } from "@/utils/invoiceRecipient";
 import NDISItemSelect from "@/components/NDISItemSelect";
@@ -485,7 +486,9 @@ function Receipts({ receipts, onLoad }) {
 }
 
 // ─── Accountant Report ────────────────────────────────────────────────────────
-function AccountantReport({ invoices, receipts }) {
+function AccountantReport({ invoices: rawInvoices, receipts: rawReceipts }) {
+  const invoices = escapeDeep(rawInvoices);
+  const receipts = escapeDeep(rawReceipts);
   const [config, setConfig] = useState({});
   const [sending, setSending] = useState(false);
   const [email, setEmail] = useState("");
@@ -690,7 +693,9 @@ function getQuarterDates(quarter, year) {
 }
 
 // ─── BAS Report ───────────────────────────────────────────────────────────────
-function BASReport({ invoices, receipts }) {
+function BASReport({ invoices: rawInvoices, receipts: rawReceipts }) {
+  const invoices = escapeDeep(rawInvoices);
+  const receipts = escapeDeep(rawReceipts);
   const now = new Date();
   // Determine current quarter
   const currentMonth = now.getMonth() + 1;

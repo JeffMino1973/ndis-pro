@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { format, parseISO, startOfWeek, endOfWeek, addWeeks, subWeeks } from "date-fns";
 import { formatDate } from "@/lib/utils";
 import { invoiceRecipientEmail } from "@/utils/invoiceRecipient";
+import { escapeDeep, esc } from "@/utils/escapeHtml";
 
 // Returns the correct business entity config based on shift date vs ABN change date
 function getEntityForDate(shiftDate, config) {
@@ -111,9 +112,13 @@ function findSavedInvoiceNumber(invoices, participant, shifts) {
   return candidates[0].invoice_number;
 }
 
-function buildInvoiceHTML(participant, shifts, participants, entity, invoiceNumber) {
-  entity = entity || { name: "SZ-Jie Support Services", abn: "86959042971", address: "309/12 Broome St, Waterloo NSW 2017", email: "jeff@szjiesupportservices.com", phone: "0401 343 876" };
-  const pData = participants.find(p => p.name === participant) || {};
+function buildInvoiceHTML(participantRaw, shiftsRaw, participantsRaw, entityRaw, invoiceNumber) {
+  const pDataRaw = (participantsRaw || []).find(p => p.name === participantRaw) || {};
+  const participant = esc(participantRaw);
+  const shifts = escapeDeep(shiftsRaw);
+  const participants = escapeDeep(participantsRaw);
+  const pData = escapeDeep(pDataRaw);
+  const entity = escapeDeep(entityRaw || { name: "SZ-Jie Support Services", abn: "86959042971", address: "309/12 Broome St, Waterloo NSW 2017", email: "jeff@szjiesupportservices.com", phone: "0401 343 876" });
   const subtotal = shifts.reduce((s, sh) => s + (sh.amount || (calcHours(sh.start_time, sh.end_time) * (sh.hourly_rate || 0))), 0);
   const invoiceNum = invoiceNumber || Date.now().toString().slice(-3);
   const today = format(new Date(), "dd/MM/yyyy");
@@ -262,9 +267,13 @@ table.totals{width:340px;border-collapse:collapse;flex-shrink:0;}
 .payslip-page{page-break-after:always;}
 `;
 
-function buildPayslipBodyHTML(staffName, shifts, staffMembers, entity, payslipNum) {
-  entity = entity || { name: "SZ-Jie Support Services", abn: "86959042971", address: "309/12 Broome St, Waterloo NSW 2017", email: "jeff@szjiesupportservices.com", phone: "0401 343 876", website: "www.szjiesupportservices.com" };
-  const sm = staffMembers.find(s => s.name === staffName) || {};
+function buildPayslipBodyHTML(staffNameRaw, shiftsRaw, staffMembersRaw, entityRaw, payslipNum) {
+  const smRaw = (staffMembersRaw || []).find(s => s.name === staffNameRaw) || {};
+  const staffName = esc(staffNameRaw);
+  const shifts = escapeDeep(shiftsRaw);
+  const staffMembers = escapeDeep(staffMembersRaw);
+  const sm = escapeDeep(smRaw);
+  const entity = escapeDeep(entityRaw || { name: "SZ-Jie Support Services", abn: "86959042971", address: "309/12 Broome St, Waterloo NSW 2017", email: "jeff@szjiesupportservices.com", phone: "0401 343 876", website: "www.szjiesupportservices.com" });
   const grossPay = shifts.reduce((s, sh) => s + (sh.amount || calcHours(sh.start_time, sh.end_time) * (sh.hourly_rate || 0)), 0);
 
   // ABN contractors: no PAYG, no Medicare, no Super — net = gross
@@ -369,7 +378,7 @@ function buildPayslipBodyHTML(staffName, shifts, staffMembers, entity, payslipNu
 
 function buildPayslipHTML(staffName, shifts, staffMembers, entity) {
   const payslipNum = `PS-${Date.now().toString().slice(-6)}`;
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Payslip – ${staffName}</title>
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Payslip – ${esc(staffName)}</title>
 <style>${PAYSLIP_STYLES}</style></head><body>
 ${buildPayslipBodyHTML(staffName, shifts, staffMembers, entity, payslipNum)}
 

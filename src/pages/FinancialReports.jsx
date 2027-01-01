@@ -9,6 +9,7 @@ import { NDIS_ITEMS_BY_CODE, ndisRateFor } from "@/utils/ndisItems";
 import { calcPayPeriodDeductions, TAX_STATUS_LABELS } from "@/utils/taxCalc";
 import FinanceNav from "@/components/FinanceNav";
 import { formatDate } from "@/lib/utils";
+import { escapeDeep, esc } from "@/utils/escapeHtml";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -64,7 +65,9 @@ tfoot td{padding:8px 10px;font-weight:900;font-size:13px;border-top:2px solid #1
 .footer{text-align:center;font-size:10px;color:#94a3b8;margin-top:24px;padding-top:12px;border-top:1px solid #e2e8f0;}
 .no-print{display:none;}@media print{.page-break{page-break-before:always;}}`;
 
-function buildBASHtml(monthData, period) {
+function buildBASHtml(monthDataRaw, periodRaw) {
+  const monthData = escapeDeep(monthDataRaw);
+  const period = esc(periodRaw);
   const totalRevenue = monthData.reduce((a, m) => a + m.revenue, 0);
   const totalHours = monthData.reduce((a, m) => a + m.hours, 0);
   const rows = monthData.map(m =>
@@ -103,7 +106,13 @@ function buildBASHtml(monthData, period) {
   </body></html>`;
 }
 
-function buildAccountantHtml(monthData, byCode, byStaff, byParticipant, staffTaxRows, period) {
+function buildAccountantHtml(monthDataRaw, byCodeRaw, byStaffRaw, byParticipantRaw, staffTaxRowsRaw, periodRaw) {
+  const monthData = escapeDeep(monthDataRaw);
+  const byCode = escapeDeep(byCodeRaw);
+  const byStaff = escapeDeep(byStaffRaw);
+  const byParticipant = escapeDeep(byParticipantRaw);
+  const staffTaxRows = escapeDeep(staffTaxRowsRaw);
+  const period = esc(periodRaw);
   const totalRevenue = monthData.reduce((a, m) => a + m.revenue, 0);
   const totalHours = monthData.reduce((a, m) => a + m.hours, 0);
   const totalShifts = monthData.reduce((a, m) => a + m.shifts, 0);

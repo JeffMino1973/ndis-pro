@@ -140,7 +140,13 @@ export default function Gmail() {
           </div>
           <div className="p-6">
             {selectedMessage.bodyHtml ? (
-              <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: selectedMessage.bodyHtml }} />
+              <iframe
+                title="Email content"
+                srcDoc={selectedMessage.bodyHtml}
+                sandbox=""
+                className="w-full border border-border rounded-xl bg-white"
+                style={{ height: "600px" }}
+              />
             ) : (
               <p className="text-sm text-foreground whitespace-pre-wrap">{selectedMessage.bodyText || selectedMessage.snippet}</p>
             )}

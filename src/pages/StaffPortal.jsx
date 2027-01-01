@@ -16,6 +16,7 @@ import TobyProfile from "@/pages/TobyProfile";
 import StaffLearningHub from "@/components/staffportal/StaffLearningHub";
 import StaffPolicies from "@/components/staffportal/StaffPolicies";
 import PendingTrainingQuickStart from "@/components/staffportal/PendingTrainingQuickStart";
+import { escapeDeep } from "@/utils/escapeHtml";
 
 // ─── All possible portal feature tabs ──────────────────────────────────────────
 export const ALL_PORTAL_FEATURES = [
@@ -157,7 +158,8 @@ export default function StaffPortal() {
     return () => { unsubPayslips(); };
   }, [staffRecord, user]);
 
-  const printPayslip = (p) => {
+  const printPayslip = (pRaw) => {
+    const p = escapeDeep(pRaw);
     const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"/>
       <style>
         @media print { @page { size: A4; margin: 15mm; } .no-print { display: none !important; } }

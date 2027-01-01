@@ -20,6 +20,10 @@
       ],
       "default": "Sent"
     },
+    "access_token": {
+      "type": "string",
+      "title": "Form Access Token"
+    },
     "date_of_birth": {
       "type": "string",
       "title": "Date of Birth"

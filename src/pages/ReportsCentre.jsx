@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { ndisItemsForDate } from "@/utils/ndisItems";
 import { format, startOfWeek, addDays, parseISO, isSameDay, eachWeekOfInterval } from "date-fns";
 import { formatDate } from "@/lib/utils";
+import { escapeDeep, esc } from "@/utils/escapeHtml";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function openReport(html) {
@@ -54,7 +55,8 @@ const BASE_STYLE = `
 `;
 
 // ─── INVOICE SUMMARY REPORT ───────────────────────────────────────────────────
-function InvoiceSummaryReport({ invoices }) {
+function InvoiceSummaryReport({ invoices: rawInvoices }) {
+  const invoices = escapeDeep(rawInvoices);
   const [filter, setFilter] = useState("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -148,7 +150,8 @@ function InvoiceSummaryReport({ invoices }) {
 }
 
 // ─── Calendar grid HTML builder (Sunday–Saturday, 7 columns) ─────────────────
-function buildCalendarGridHtml(weekSunday, shiftsForWeek, showStaff = true, showParticipant = true) {
+function buildCalendarGridHtml(weekSunday, shiftsForWeekRaw, showStaff = true, showParticipant = true) {
+  const shiftsForWeek = escapeDeep(shiftsForWeekRaw);
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekSunday, i));
   const DAY_COLORS = {
     Scheduled: "background:#dbeafe;color:#1d4ed8;",
@@ -323,7 +326,7 @@ function RosterIndividualReport({ shifts, staff, participants }) {
     </head><body>
       <button class="print-btn no-print" onclick="window.print()">🖨 Print / Save PDF</button>
       <h1>Individual Roster — ${viewType === "staff" ? "Staff" : "Participant"} View</h1>
-      <p class="meta"><strong>${viewType === "staff" ? "Staff Member" : "Participant"}:</strong> ${title} &nbsp;|&nbsp; <strong>Period:</strong> ${formatDate(fromDate) || "All"} → ${formatDate(toDate) || "All"} &nbsp;|&nbsp; <strong>Total Shifts:</strong> ${filtered.length} &nbsp;|&nbsp; <strong>Generated:</strong> ${new Date().toLocaleDateString("en-AU")}</p>
+      <p class="meta"><strong>${viewType === "staff" ? "Staff Member" : "Participant"}:</strong> ${esc(title)} &nbsp;|&nbsp; <strong>Period:</strong> ${formatDate(fromDate) || "All"} → ${formatDate(toDate) || "All"} &nbsp;|&nbsp; <strong>Total Shifts:</strong> ${filtered.length} &nbsp;|&nbsp; <strong>Generated:</strong> ${new Date().toLocaleDateString("en-AU")}</p>
       <div class="legend">
         <div class="legend-item"><div class="legend-dot" style="background:#dbeafe;"></div> Scheduled</div>
         <div class="legend-item"><div class="legend-dot" style="background:#dcfce7;"></div> Confirmed</div>
@@ -446,7 +449,7 @@ function PayrollTaxRecon({ payslips }) {
     </head><body>
       <button class="print-btn no-print" onclick="window.print()">🖨 Print / PDF</button>
       <h1>Payroll Tax Reconciliation</h1>
-      <p class="meta"><strong>Period:</strong> ${fromDate || "All"} → ${toDate || "All"} &nbsp;|&nbsp; <strong>Staff:</strong> ${staffFilter === "all" ? "All" : staffFilter} &nbsp;|&nbsp; <strong>Payslips:</strong> ${filtered.length} &nbsp;|&nbsp; <strong>Generated:</strong> ${new Date().toLocaleDateString("en-AU")}</p>
+      <p class="meta"><strong>Period:</strong> ${fromDate || "All"} → ${toDate || "All"} &nbsp;|&nbsp; <strong>Staff:</strong> ${esc(staffFilter === "all" ? "All" : staffFilter)} &nbsp;|&nbsp; <strong>Payslips:</strong> ${filtered.length} &nbsp;|&nbsp; <strong>Generated:</strong> ${new Date().toLocaleDateString("en-AU")}</p>
       <div class="summary">
         <span><strong>Gross Paid:</strong> $${totals.gross.toFixed(2)}</span>
         <span><strong>Tax Withheld (W4):</strong> $${totals.tax.toFixed(2)}</span>
@@ -457,13 +460,13 @@ function PayrollTaxRecon({ payslips }) {
       <h2>By Staff Member</h2>
       <table><thead><tr><th>Staff</th><th>Payslips</th><th>Gross</th><th>Tax (W4)</th><th>Medicare</th><th>Super</th><th>Net Paid</th></tr></thead>
       <tbody>
-        ${Object.entries(byStaff).map(([name, d]) => `<tr><td>${name}</td><td>${d.count}</td><td>$${d.gross.toFixed(2)}</td><td>$${d.tax.toFixed(2)}</td><td>$${d.medicare.toFixed(2)}</td><td>$${d.super_amount.toFixed(2)}</td><td>$${d.net.toFixed(2)}</td></tr>`).join("")}
+        ${Object.entries(byStaff).map(([name, d]) => `<tr><td>${esc(name)}</td><td>${d.count}</td><td>$${d.gross.toFixed(2)}</td><td>$${d.tax.toFixed(2)}</td><td>$${d.medicare.toFixed(2)}</td><td>$${d.super_amount.toFixed(2)}</td><td>$${d.net.toFixed(2)}</td></tr>`).join("")}
         <tr class="total-row"><td>TOTALS</td><td>${filtered.length}</td><td>$${totals.gross.toFixed(2)}</td><td>$${totals.tax.toFixed(2)}</td><td>$${totals.medicare.toFixed(2)}</td><td>$${totals.super_amount.toFixed(2)}</td><td>$${totals.net.toFixed(2)}</td></tr>
       </tbody></table>
       <h2>Payslip Detail</h2>
       <table><thead><tr><th>Payslip #</th><th>Staff</th><th>Period</th><th>Gross</th><th>Tax</th><th>Medicare</th><th>Super</th><th>Net</th></tr></thead>
       <tbody>
-        ${filtered.map(p => `<tr><td>${p.payslip_number || "—"}</td><td>${p.staff_name || "—"}</td><td>${formatDate(p.date_from)} → ${formatDate(p.date_to)}</td><td>$${(p.gross_pay||0).toFixed(2)}</td><td>$${(p.tax||0).toFixed(2)}</td><td>$${(p.medicare||0).toFixed(2)}</td><td>$${(p.super_amount||0).toFixed(2)}</td><td>$${(p.net_pay||0).toFixed(2)}</td></tr>`).join("")}
+        ${escapeDeep(filtered).map(p => `<tr><td>${p.payslip_number || "—"}</td><td>${p.staff_name || "—"}</td><td>${formatDate(p.date_from)} → ${formatDate(p.date_to)}</td><td>$${(p.gross_pay||0).toFixed(2)}</td><td>$${(p.tax||0).toFixed(2)}</td><td>$${(p.medicare||0).toFixed(2)}</td><td>$${(p.super_amount||0).toFixed(2)}</td><td>$${(p.net_pay||0).toFixed(2)}</td></tr>`).join("")}
         ${filtered.length === 0 ? `<tr><td colspan="8" style="text-align:center;color:#94a3b8;font-style:italic;">No payslips match</td></tr>` : ""}
       </tbody></table>
       <div class="footer">SZ-Jie Support Services — Payroll Tax Reconciliation — ATO PAYG Withholding Summary. Remit Tax + Medicare to ATO. Pay Super quarterly.</div>
@@ -554,7 +557,7 @@ function ShiftNoteSummaryReport() {
     setGenerating(true);
     const monthLabel = format(new Date(year, parseInt(mon) - 1, 1), "MMMM yyyy");
 
-    const noteCards = filtered.map((n, i) => {
+    const noteCards = escapeDeep(filtered).map((n, i) => {
       const tasks = (n.tasks_completed || []).map(t =>
         `<span style="display:inline-block;background:#dcfce7;color:#166534;padding:2px 6px;border-radius:4px;font-size:9px;margin:1px;">✓ ${t}</span>`
       ).join(" ");

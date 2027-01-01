@@ -12,6 +12,7 @@ import { LOGO_URL } from "@/utils/brandLogo";
 
 import { invoiceRecipientEmail, INVOICE_EMAIL_PREVIOUS } from "@/utils/invoiceRecipient";
 import { attachBlankShiftNotes } from "@/utils/attachShiftNotes";
+import { escapeDeep, esc } from "@/utils/escapeHtml";
 
 function calcHours(start, end) {
   if (!start || !end) return 0;
@@ -165,7 +166,10 @@ function Step2Invoice({ weekStart, shifts, participants, config, onDone, done })
     setMarkingComplete(p => ({ ...p, [id]: false }));
   };
 
-  const buildInvoiceHTML = (participant, pShifts, pData) => {
+  const buildInvoiceHTML = (participantRaw, pShiftsRaw, pDataRaw) => {
+    const participant = esc(participantRaw);
+    const pShifts = escapeDeep(pShiftsRaw);
+    const pData = escapeDeep(pDataRaw);
     const subtotal = pShifts.reduce((s, sh) => s + (sh.amount || calcHours(sh.start_time, sh.end_time) * (sh.hourly_rate || 0)), 0);
     const invNum = "INV-" + Date.now().toString().slice(-6);
     const today = format(new Date(), "dd/MM/yyyy");
@@ -339,7 +343,10 @@ function Step3Payslips({ weekStart, shifts, staffMembers, config, onDone, done }
   const [emailing, setEmailing] = useState({});
   const [sent, setSent] = useState({});
 
-  function buildPayslipHTML(staffName, sShifts, sm) {
+  function buildPayslipHTML(staffNameRaw, sShiftsRaw, smRaw) {
+    const staffName = esc(staffNameRaw);
+    const sShifts = escapeDeep(sShiftsRaw);
+    const sm = escapeDeep(smRaw);
     const gross = sShifts.reduce((a, sh) => a + (sh.amount || calcHours(sh.start_time, sh.end_time) * (sh.hourly_rate || 0)), 0);
     // ABN contractors: no tax, no medicare, no super withheld — net = gross
     const isABN = !sm?.tax_status || sm?.tax_status === "abn_contractor";
@@ -505,7 +512,7 @@ function Step4BankRec({ weekStart, shifts, staffMembers, config, onDone, done })
   const totalSuper = bankRows.reduce((a, r) => a + r.superAmt, 0);
 
   const printReport = () => {
-    const rows = bankRows.map((r, i) => {
+    const rows = escapeDeep(bankRows).map((r, i) => {
       const bg = i % 2 === 0 ? "#f8fafc" : "#fff";
       return `<tr style="background:${bg}">
         <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;">${r.staffName}</td>

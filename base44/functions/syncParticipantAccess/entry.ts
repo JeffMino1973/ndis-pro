@@ -14,12 +14,21 @@ export default async function (req) {
 
     const today = new Date().toISOString().slice(0, 10);
     const { items: grants } = await base44.asServiceRole.entities.ParticipantAccess.filter({ status: 'Active' }, { limit: 500 });
-    const valid = (grants || []).filter(
-      (g) => (!g.start_date || g.start_date <= today) && (!g.end_date || g.end_date >= today)
+    const users = await base44.asServiceRole.entities.User.list();
+
+    // Only grants approved by an admin may grant portal access.
+    const adminEmails = new Set(
+      (users || [])
+        .filter((u) => u.role === 'admin' && u.email)
+        .map((u) => u.email.trim().toLowerCase())
     );
+    const valid = (grants || []).filter((g) => {
+      const approver = (g.approved_by || '').trim().toLowerCase();
+      if (!approver || !adminEmails.has(approver)) return false;
+      return (!g.start_date || g.start_date <= today) && (!g.end_date || g.end_date >= today);
+    });
 
     const emails = targets || [...new Set(valid.map((g) => (g.user_email || '').trim().toLowerCase()).filter(Boolean))];
-    const users = await base44.asServiceRole.entities.User.list();
 
     let updated = 0;
     for (const raw of emails) {

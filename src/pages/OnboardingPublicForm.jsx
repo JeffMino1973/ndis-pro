@@ -28,6 +28,7 @@ function Section({ title }) {
 export default function OnboardingPublicForm() {
   const params = new URLSearchParams(window.location.search);
   const requestId = params.get("id");
+  const accessToken = params.get("token") || "";
 
   const [loading, setLoading] = useState(true);
   const [request, setRequest] = useState(null);
@@ -56,17 +57,19 @@ export default function OnboardingPublicForm() {
   });
 
   useEffect(() => {
-    if (!requestId) { setLoading(false); return; }
-    base44.entities.OnboardingRequest.filter({ id: requestId }).then((results) => {
-      const req = results[0];
-      if (req) {
-        setRequest(req);
-        if (req.status === "Completed") setSubmitted(true);
-        setForm((prev) => ({ ...prev, participant_name: req.participant_name || "" }));
-      }
-      setLoading(false);
-    });
-  }, [requestId]);
+    if (!requestId || !accessToken) { setLoading(false); return; }
+    base44.functions.invoke("submitOnboardingForm", { id: requestId, token: accessToken, action: "get" })
+      .then((res) => {
+        const req = res?.data;
+        if (req && !req.error) {
+          setRequest({ participant_name: req.participant_name });
+          if (req.status === "Completed") setSubmitted(true);
+          setForm((prev) => ({ ...prev, participant_name: req.participant_name || "" }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [requestId, accessToken]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -75,12 +78,16 @@ export default function OnboardingPublicForm() {
   const handleSubmit = async () => {
     if (!consentComplete) return;
     setSaving(true);
-    await base44.entities.OnboardingRequest.update(requestId, {
-      ...form,
-      consent_date: form.consent_date || new Date().toISOString().slice(0, 10),
-      status: "Completed",
-    });
-    setSubmitted(true);
+    const res = await base44.functions.invoke("submitOnboardingForm", {
+      id: requestId,
+      token: accessToken,
+      data: { ...form, consent_date: form.consent_date || new Date().toISOString().slice(0, 10) },
+    }).catch(() => null);
+    if (res?.data?.ok) {
+      setSubmitted(true);
+    } else {
+      window.alert(res?.data?.error || "Could not submit the form. Please ask for a new link.");
+    }
     setSaving(false);
   };
 

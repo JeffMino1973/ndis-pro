@@ -48,6 +48,7 @@ Deno.serve(async (req) => {
     cachedHtml = html;
     return Response.json({ html: cachedHtml });
   } catch (error) {
-    return Response.json({ error: error.message, stack: error.stack }, { status: 500 });
+    console.error('extractPolicyZip failed', error);
+    return Response.json({ error: 'Could not load the policy library.' }, { status: 500 });
   }
 });
