@@ -1,0 +1,199 @@
+{
+  "name": "PrivacyBreach",
+  "type": "object",
+  "properties": {
+    "case_ref": {
+      "type": "string",
+      "title": "Case Reference"
+    },
+    "title": {
+      "type": "string",
+      "title": "Case Title"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Open",
+        "Contained",
+        "Under Assessment",
+        "Notification Due",
+        "Submitted",
+        "Closed"
+      ],
+      "default": "Open",
+      "enumColors": [
+        "red",
+        "yellow",
+        "blue",
+        "purple",
+        "pink",
+        "green"
+      ]
+    },
+    "discovered_at": {
+      "type": "string",
+      "title": "Discovered At"
+    },
+    "occurred_at": {
+      "type": "string",
+      "title": "Occurred At"
+    },
+    "reported_by": {
+      "type": "string",
+      "title": "Reported By"
+    },
+    "description": {
+      "type": "string",
+      "title": "What Happened (no secrets or raw personal data)"
+    },
+    "affected_record_categories": {
+      "type": "array",
+      "title": "Affected Record Categories",
+      "items": {
+        "type": "string"
+      }
+    },
+    "estimated_individuals_affected": {
+      "type": "number",
+      "title": "Estimated Individuals Affected"
+    },
+    "containment_actions": {
+      "type": "string",
+      "title": "Containment Actions"
+    },
+    "contained_at": {
+      "type": "string",
+      "title": "Contained At"
+    },
+    "access_assessment": {
+      "type": "string",
+      "title": "Access / Exposure Assessment"
+    },
+    "evidence_refs": {
+      "type": "string",
+      "title": "Evidence References"
+    },
+    "risk_rating": {
+      "type": "string",
+      "title": "Risk Rating",
+      "enum": [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red",
+        "purple"
+      ]
+    },
+    "notification_decision": {
+      "type": "string",
+      "title": "Notification Decision",
+      "enum": [
+        "Undecided",
+        "Not required",
+        "Internal only",
+        "NDIS Commission",
+        "OAIC",
+        "Both"
+      ],
+      "default": "Undecided"
+    },
+    "decision_reason": {
+      "type": "string",
+      "title": "Decision Reason"
+    },
+    "advisor_name": {
+      "type": "string",
+      "title": "Advisor / Privacy Lead"
+    },
+    "advisor_signoff_date": {
+      "type": "string",
+      "title": "Advisor Sign-off Date",
+      "format": "date"
+    },
+    "assessment_due_date": {
+      "type": "string",
+      "title": "Assessment Due Date",
+      "format": "date"
+    },
+    "notification_due_date": {
+      "type": "string",
+      "title": "Notification Due Date",
+      "format": "date"
+    },
+    "external_submission_ref": {
+      "type": "string",
+      "title": "External Submission Reference"
+    },
+    "external_submission_date": {
+      "type": "string",
+      "title": "External Submission Date",
+      "format": "date"
+    },
+    "linked_incident_id": {
+      "type": "string",
+      "title": "Linked Participant Incident ID"
+    },
+    "closure_verification": {
+      "type": "string",
+      "title": "Closure Verification"
+    },
+    "closed_date": {
+      "type": "string",
+      "title": "Closed Date",
+      "format": "date"
+    },
+    "history": {
+      "type": "array",
+      "title": "Case History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "title",
+    "discovered_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

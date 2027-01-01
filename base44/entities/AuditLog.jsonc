@@ -13,6 +13,37 @@
         "export"
       ]
     },
+    "event_category": {
+      "type": "string",
+      "title": "Event Category",
+      "enum": [
+        "record_change",
+        "access_denied",
+        "role_change",
+        "assignment_change",
+        "approval",
+        "export",
+        "policy_change",
+        "security_config",
+        "other"
+      ],
+      "default": "record_change"
+    },
+    "result": {
+      "type": "string",
+      "title": "Result",
+      "enum": [
+        "allowed",
+        "denied",
+        "failure"
+      ],
+      "default": "allowed",
+      "enumColors": [
+        "green",
+        "red",
+        "yellow"
+      ]
+    },
     "entity_type": {
       "type": "string",
       "title": "Record Type"
@@ -33,9 +64,40 @@
       "type": "string",
       "title": "Performed By (Name)"
     },
+    "actor_role": {
+      "type": "string",
+      "title": "Actor Role"
+    },
     "details": {
       "type": "string",
       "title": "Details"
+    },
+    "correlation_id": {
+      "type": "string",
+      "title": "Correlation ID"
+    },
+    "source": {
+      "type": "string",
+      "title": "Source",
+      "default": "app"
+    },
+    "occurred_at": {
+      "type": "string",
+      "title": "Occurred At (UTC)"
+    },
+    "reviewed": {
+      "type": "boolean",
+      "title": "Reviewed",
+      "default": false
+    },
+    "reviewed_by": {
+      "type": "string",
+      "title": "Reviewed By"
+    },
+    "reviewed_date": {
+      "type": "string",
+      "title": "Reviewed Date",
+      "format": "date"
     },
     "ip_address": {
       "type": "string",
@@ -71,10 +133,6 @@
         "role": "admin"
       }
     },
-    "delete": {
-      "user_condition": {
-        "role": "admin"
-      }
-    }
+    "delete": false
   }
 }

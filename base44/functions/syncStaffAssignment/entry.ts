@@ -5,7 +5,24 @@ export default async function (req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (user.role !== 'admin') {
+      await base44.asServiceRole.entities.AuditLog.create({
+        action: 'update',
+        event_category: 'access_denied',
+        result: 'denied',
+        entity_type: 'StaffMember',
+        entity_name: user.email,
+        performed_by: user.email,
+        performed_by_name: user.full_name || '',
+        actor_role: user.role,
+        details: 'Refused: changing worker participant assignment requires an admin',
+        source: 'backend_function',
+        correlation_id: crypto.randomUUID(),
+        occurred_at: new Date().toISOString(),
+        reviewed: false,
+      }).catch(() => {});
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     const { staffId } = await req.json().catch(() => ({}));
     if (!staffId) return Response.json({ error: 'staffId is required' }, { status: 400 });
@@ -33,6 +50,23 @@ export default async function (req) {
       assigned_participant_ids: ids,
       assigned_participant_names: names,
     });
+
+    await base44.asServiceRole.entities.AuditLog.create({
+      action: 'update',
+      event_category: 'assignment_change',
+      result: 'allowed',
+      entity_type: 'StaffMember',
+      entity_id: staffId,
+      entity_name: staff.name || '',
+      performed_by: user.email,
+      performed_by_name: user.full_name || '',
+      actor_role: user.role,
+      details: `Worker assigned to ${ids.length} participant(s)`,
+      source: 'backend_function',
+      correlation_id: crypto.randomUUID(),
+      occurred_at: new Date().toISOString(),
+      reviewed: false,
+    }).catch(() => {});
 
     return Response.json({ synced: true, email, participantCount: ids.length });
   } catch (error) {

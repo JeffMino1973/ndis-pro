@@ -37,10 +37,29 @@ export default async function (req) {
         names = (parts || []).map((p) => p.name).filter(Boolean);
       }
 
+      const before = JSON.stringify(u.portal_participant_ids || []);
+      if (before === JSON.stringify(ids)) continue;
+
       await base44.asServiceRole.entities.User.update(u.id, {
         portal_participant_ids: ids,
         portal_participant_names: names,
       });
+
+      await base44.asServiceRole.entities.AuditLog.create({
+        action: 'update',
+        event_category: 'assignment_change',
+        result: 'allowed',
+        entity_type: 'ParticipantAccess',
+        entity_name: email,
+        performed_by: user.email,
+        performed_by_name: user.full_name || '',
+        actor_role: user.role,
+        details: `Participant portal access now covers ${ids.length} participant(s)`,
+        source: 'backend_function',
+        correlation_id: crypto.randomUUID(),
+        occurred_at: new Date().toISOString(),
+        reviewed: false,
+      }).catch(() => {});
       updated++;
     }
 
