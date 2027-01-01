@@ -234,6 +234,11 @@
           }
         },
         {
+          "id": {
+            "$in": "{{user.data.portal_participant_ids}}"
+          }
+        },
+        {
           "user_condition": {
             "role": "admin"
           }

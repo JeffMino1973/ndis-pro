@@ -1,0 +1,55 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+
+export default async function (req) {
+  try {
+    const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const body = await req.json().catch(() => ({}));
+    const isAdmin = user.role === 'admin';
+
+    // A participant may only refresh their own access; an admin may refresh one login or everyone.
+    const targets = isAdmin ? (body.userEmail ? [body.userEmail] : null) : [user.email];
+
+    const today = new Date().toISOString().slice(0, 10);
+    const { items: grants } = await base44.asServiceRole.entities.ParticipantAccess.filter({ status: 'Active' }, { limit: 500 });
+    const valid = (grants || []).filter(
+      (g) => (!g.start_date || g.start_date <= today) && (!g.end_date || g.end_date >= today)
+    );
+
+    const emails = targets || [...new Set(valid.map((g) => (g.user_email || '').trim().toLowerCase()).filter(Boolean))];
+    const users = await base44.asServiceRole.entities.User.list();
+
+    let updated = 0;
+    for (const raw of emails) {
+      const email = (raw || '').trim().toLowerCase();
+      if (!email) continue;
+      const u = users.find((x) => (x.email || '').trim().toLowerCase() === email);
+      if (!u) continue;
+
+      const mine = valid.filter((g) => (g.user_email || '').trim().toLowerCase() === email);
+      const ids = [...new Set(mine.map((g) => g.participant_id).filter(Boolean))];
+
+      let names = [];
+      if (ids.length) {
+        const { items: parts } = await base44.asServiceRole.entities.Participant.filter({ id: { $in: ids } }, { limit: 200 });
+        names = (parts || []).map((p) => p.name).filter(Boolean);
+      }
+
+      await base44.asServiceRole.entities.User.update(u.id, {
+        portal_participant_ids: ids,
+        portal_participant_names: names,
+      });
+      updated++;
+    }
+
+    return Response.json({ updated });
+  } catch (error) {
+    if (error.status === 429) {
+      const { headers } = error.originalError?.response ?? error.response ?? error;
+      return Response.json({ error: error.message }, { status: 429, headers: { 'Retry-After': headers?.get?.('retry-after') ?? '60' } });
+    }
+    return Response.json({ error: error.message }, { status: 500 });
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "name": "ParticipantAccess",
+  "type": "object",
+  "properties": {
+    "participant_id": {
+      "type": "string",
+      "title": "Participant ID"
+    },
+    "participant_name": {
+      "type": "string",
+      "title": "Participant Name"
+    },
+    "user_email": {
+      "type": "string",
+      "title": "Login Email"
+    },
+    "user_name": {
+      "type": "string",
+      "title": "Person Name"
+    },
+    "access_role": {
+      "type": "string",
+      "title": "Access Type",
+      "enum": [
+        "Participant",
+        "Representative"
+      ],
+      "default": "Participant",
+      "enumColors": [
+        "green",
+        "blue"
+      ]
+    },
+    "authority_scope": {
+      "type": "string",
+      "title": "Authority Scope"
+    },
+    "start_date": {
+      "type": "string",
+      "title": "Start Date",
+      "format": "date"
+    },
+    "end_date": {
+      "type": "string",
+      "title": "End Date",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Active",
+        "Revoked"
+      ],
+      "default": "Active",
+      "enumColors": [
+        "green",
+        "red"
+      ]
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Approved By"
+    },
+    "approved_date": {
+      "type": "string",
+      "title": "Approved Date",
+      "format": "date"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "participant_id",
+    "user_email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -37,6 +37,36 @@
           }
         }
       }
+    },
+    "portal_participant_ids": {
+      "type": "array",
+      "title": "Portal Participant IDs",
+      "description": "Participants this login may view in the participant portal (set by staff approval)",
+      "items": {
+        "type": "string"
+      },
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "portal_participant_names": {
+      "type": "array",
+      "title": "Portal Participant Names",
+      "description": "Names of the participants this login may view in the participant portal (set by staff approval)",
+      "items": {
+        "type": "string"
+      },
+      "rls": {
+        "update": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     }
   },
   "required": [
