@@ -1,0 +1,154 @@
+{
+  "name": "InsurancePolicy",
+  "type": "object",
+  "properties": {
+    "insurer": {
+      "type": "string",
+      "title": "Insurer"
+    },
+    "policy_number": {
+      "type": "string",
+      "title": "Policy Number"
+    },
+    "policy_type": {
+      "type": "string",
+      "title": "Policy Type",
+      "enum": [
+        "Public Liability",
+        "Professional Indemnity",
+        "Workers Compensation",
+        "Motor Vehicle",
+        "Other"
+      ],
+      "default": "Public Liability"
+    },
+    "covered_entity": {
+      "type": "string",
+      "title": "Covered Entity"
+    },
+    "coverage_limit": {
+      "type": "string",
+      "title": "Coverage Limit"
+    },
+    "exclusions": {
+      "type": "string",
+      "title": "Exclusions / Conditions"
+    },
+    "activities_declared": {
+      "type": "array",
+      "title": "Declared Activities",
+      "items": {
+        "type": "string"
+      }
+    },
+    "workers_declared": {
+      "type": "string",
+      "title": "Declared Workers / Contractors"
+    },
+    "worker_basis": {
+      "type": "string",
+      "title": "Worker Basis",
+      "enum": [
+        "Named workers",
+        "Hypothetical / not yet engaged",
+        "Mixed"
+      ],
+      "default": "Named workers"
+    },
+    "in_force_status": {
+      "type": "string",
+      "title": "In-Force Status",
+      "enum": [
+        "Unverified",
+        "In force",
+        "Expired",
+        "Cancelled"
+      ],
+      "default": "Unverified",
+      "enumColors": [
+        "gray",
+        "green",
+        "red",
+        "red"
+      ]
+    },
+    "broker_name": {
+      "type": "string",
+      "title": "Broker"
+    },
+    "broker_confirmed_date": {
+      "type": "string",
+      "title": "Broker Confirmation Date",
+      "format": "date"
+    },
+    "expiry_date": {
+      "type": "string",
+      "title": "Expiry Date",
+      "format": "date"
+    },
+    "renewal_action": {
+      "type": "string",
+      "title": "Renewal Action"
+    },
+    "risk_review_notes": {
+      "type": "string",
+      "title": "Approved Risk Review Notes"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Approved By"
+    },
+    "review_date": {
+      "type": "string",
+      "title": "Review Date",
+      "format": "date"
+    },
+    "evidence_file_url": {
+      "type": "string",
+      "title": "Certificate of Currency URL"
+    },
+    "history": {
+      "type": "array",
+      "title": "Approval History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "policy_number"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

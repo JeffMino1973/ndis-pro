@@ -1,0 +1,190 @@
+{
+  "name": "ProviderRegister",
+  "type": "object",
+  "properties": {
+    "legal_entity_name": {
+      "type": "string",
+      "title": "Legal Entity Name"
+    },
+    "abn": {
+      "type": "string",
+      "title": "ABN"
+    },
+    "trading_name": {
+      "type": "string",
+      "title": "Trading Name"
+    },
+    "entity_type": {
+      "type": "string",
+      "title": "Entity Type",
+      "enum": [
+        "Sole trader",
+        "Company",
+        "Partnership",
+        "Trust",
+        "Incorporated association",
+        "Other"
+      ]
+    },
+    "key_personnel": {
+      "type": "array",
+      "title": "Key Personnel & Authority",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "authority": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "registration_status": {
+      "type": "string",
+      "title": "Registration Status",
+      "enum": [
+        "Not applied",
+        "Application submitted",
+        "Registered",
+        "Lapsed",
+        "Surrendered"
+      ],
+      "default": "Not applied",
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red",
+        "red"
+      ]
+    },
+    "applicant_name": {
+      "type": "string",
+      "title": "Registration Applicant"
+    },
+    "application_date": {
+      "type": "string",
+      "title": "Application Date",
+      "format": "date"
+    },
+    "registration_number": {
+      "type": "string",
+      "title": "Registration Number"
+    },
+    "certificate_ref": {
+      "type": "string",
+      "title": "Certificate / Scope Reference"
+    },
+    "registration_groups": {
+      "type": "array",
+      "title": "Registration Groups",
+      "items": {
+        "type": "string"
+      }
+    },
+    "modules": {
+      "type": "array",
+      "title": "Modules",
+      "items": {
+        "type": "string"
+      }
+    },
+    "service_locations": {
+      "type": "array",
+      "title": "Service Locations",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_status": {
+      "type": "string",
+      "title": "Evidence Status",
+      "enum": [
+        "Not provided",
+        "Evidence provided",
+        "Verified"
+      ],
+      "default": "Not provided",
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green"
+      ]
+    },
+    "evidence_file_url": {
+      "type": "string",
+      "title": "Evidence Document URL"
+    },
+    "verified_by": {
+      "type": "string",
+      "title": "Verified By"
+    },
+    "verified_date": {
+      "type": "string",
+      "title": "Verified Date",
+      "format": "date"
+    },
+    "review_date": {
+      "type": "string",
+      "title": "Review Date",
+      "format": "date"
+    },
+    "approved_by": {
+      "type": "string",
+      "title": "Approved By"
+    },
+    "approved_date": {
+      "type": "string",
+      "title": "Approved Date",
+      "format": "date"
+    },
+    "history": {
+      "type": "array",
+      "title": "Approval History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "legal_entity_name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
