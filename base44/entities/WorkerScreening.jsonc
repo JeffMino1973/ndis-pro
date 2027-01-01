@@ -1,0 +1,120 @@
+{
+  "name": "WorkerScreening",
+  "type": "object",
+  "properties": {
+    "staff_name": {
+      "type": "string",
+      "title": "Staff Name"
+    },
+    "staff_email": {
+      "type": "string",
+      "title": "Staff Email"
+    },
+    "check_type": {
+      "type": "string",
+      "title": "Check Type",
+      "enum": [
+        "NDIS Worker Screening Check",
+        "Working With Children Check",
+        "Police Check",
+        "First Aid",
+        "Qualification",
+        "Driver Licence",
+        "Right to Work"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray",
+        "red",
+        "green",
+        "yellow",
+        "pink"
+      ]
+    },
+    "reference_number": {
+      "type": "string",
+      "title": "Reference / Clearance Number"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Cleared",
+        "Pending",
+        "Expired",
+        "Not Verified",
+        "Excluded"
+      ],
+      "default": "Pending",
+      "enumColors": [
+        "green",
+        "yellow",
+        "red",
+        "gray",
+        "red"
+      ]
+    },
+    "issue_date": {
+      "type": "string",
+      "title": "Issue Date",
+      "format": "date"
+    },
+    "expiry_date": {
+      "type": "string",
+      "title": "Expiry Date",
+      "format": "date"
+    },
+    "verified_by": {
+      "type": "string",
+      "title": "Verified By"
+    },
+    "verified_date": {
+      "type": "string",
+      "title": "Verified Date",
+      "format": "date"
+    },
+    "evidence_file_url": {
+      "type": "string",
+      "title": "Evidence File"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "staff_name",
+    "check_type",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.staff_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "name": "WorkerEngagement",
+  "type": "object",
+  "properties": {
+    "staff_name": {
+      "type": "string",
+      "title": "Staff Name"
+    },
+    "staff_email": {
+      "type": "string",
+      "title": "Staff Email"
+    },
+    "engagement_type": {
+      "type": "string",
+      "title": "Engagement Type",
+      "enum": [
+        "Casual",
+        "Part-time",
+        "Full-time",
+        "Contractor"
+      ],
+      "default": "Casual"
+    },
+    "role_title": {
+      "type": "string",
+      "title": "Role / Position"
+    },
+    "start_date": {
+      "type": "string",
+      "title": "Start Date",
+      "format": "date"
+    },
+    "end_date": {
+      "type": "string",
+      "title": "End Date",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Active",
+        "Suspended",
+        "Ended"
+      ],
+      "default": "Active",
+      "enumColors": [
+        "green",
+        "yellow",
+        "gray"
+      ]
+    },
+    "agreement_signed_date": {
+      "type": "string",
+      "title": "Engagement Agreement Signed",
+      "format": "date"
+    },
+    "induction_completed_date": {
+      "type": "string",
+      "title": "Induction Completed",
+      "format": "date"
+    },
+    "induction_by": {
+      "type": "string",
+      "title": "Induction Delivered By"
+    },
+    "code_of_conduct_signed_date": {
+      "type": "string",
+      "title": "Code of Conduct Signed",
+      "format": "date"
+    },
+    "supervision_frequency": {
+      "type": "string",
+      "title": "Supervision Frequency"
+    },
+    "probation_end": {
+      "type": "string",
+      "title": "Probation End",
+      "format": "date"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "staff_name",
+    "engagement_type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.staff_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

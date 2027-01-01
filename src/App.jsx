@@ -50,6 +50,7 @@ import StaffPortal from './pages/StaffPortal';
 import AuditLogPage from './pages/AuditLogPage';
 import ProviderRegister from './pages/ProviderRegister';
 import PolicyRegister from './pages/PolicyRegister';
+import WorkerScreening from './pages/WorkerScreening';
 import DataExport from './pages/DataExport';
 import GoalSettingBuilder from './pages/GoalSettingBuilder';
 import RosterBilling from './pages/RosterBilling';
@@ -124,6 +125,7 @@ const AuthenticatedApp = () => {
       <Route path="/audit-log" element={<AuditLogPage />} />
       <Route path="/provider-register" element={<ProviderRegister />} />
       <Route path="/policy-register" element={<PolicyRegister />} />
+      <Route path="/worker-screening" element={<WorkerScreening />} />
       <Route path="/data-export" element={<DataExport />} />
       <Route path="/goal-setting-builder" element={<GoalSettingBuilder />} />
       <Route path="/roster-billing" element={<RosterBilling />} />

@@ -12,6 +12,8 @@ import { ndisItemsForDate, ndisItemFor, ndisRateFor } from "@/utils/ndisItems";
 import ShiftNoteReminder from "@/components/rostering/ShiftNoteReminder";
 import { formatDate } from "@/lib/utils";
 import { attachBlankShiftNotes } from "@/utils/attachShiftNotes";
+import { checkWorkerEligibility } from "@/utils/workerEligibility";
+import { logAudit } from "@/utils/auditLog";
 
 const STATUS_COLORS = {
   Scheduled: "bg-blue-100 text-blue-700",
@@ -121,16 +123,23 @@ export default function Rostering() {
   const [bulkUpdating, setBulkUpdating] = useState(false);
   const [bulkResult, setBulkResult] = useState(null);
   const [form, setForm] = useState({ participant_name: "", staff_name: "", date: "", start_time: "09:00", end_time: "11:00", support_type: "", support_item_code: "", hourly_rate: "", program_type: "Life Skills Program", status: "Scheduled", notes: "" });
+  const [screenings, setScreenings] = useState([]);
+  const [engagements, setEngagements] = useState([]);
+  const [overrideOk, setOverrideOk] = useState(false);
 
   const load = async () => {
-    const [s, p, st] = await Promise.all([
+    const [s, p, st, ws, we] = await Promise.all([
       base44.entities.Shift.list("-date"),
       base44.entities.Participant.list(),
       base44.entities.StaffMember.list(),
+      base44.entities.WorkerScreening.list(),
+      base44.entities.WorkerEngagement.list(),
     ]);
     setShifts(s);
     setParticipants(p);
     setStaff(st);
+    setScreenings(ws || []);
+    setEngagements(we || []);
   };
 
   useEffect(() => { load(); }, []);
@@ -140,10 +149,20 @@ export default function Rostering() {
   const PROGRAM_TYPES = ["Life Skills Program", "Travel Training", "Travel to/from Work", "Community Program", "Domestic Skills", "Weekly Shopping", "Other"];
   const EMPTY_FORM = { participant_name: "", staff_name: "", date: "", start_time: "09:00", end_time: "11:00", support_type: "", support_item_code: "", hourly_rate: "", program_type: "Life Skills Program", status: "Scheduled", notes: "" };
 
-  const openAdd = () => { setEditingId(null); setForm(EMPTY_FORM); setShowForm(true); };
+  const openAdd = () => { setEditingId(null); setForm(EMPTY_FORM); setOverrideOk(false); setShowForm(true); };
   const openEdit = (s) => { setEditingId(s.id); setForm({ participant_name: s.participant_name, staff_name: s.staff_name, date: s.date, start_time: s.start_time, end_time: s.end_time, support_type: s.support_type || "", support_item_code: s.support_item_code || "", hourly_rate: s.hourly_rate || "", program_type: s.program_type || "Life Skills Program", status: s.status, notes: s.notes || "" }); setShowForm(true); };
 
+  const eligibility = form.staff_name
+    ? checkWorkerEligibility(form.staff_name, form.date, screenings, engagements)
+    : { eligible: true, blockers: [] };
+  const canSave = !!form.staff_name && !!form.participant_name && !!form.date && (eligibility.eligible || overrideOk);
+
   const save = async () => {
+    if (!canSave) return;
+    if (!eligibility.eligible) {
+      logAudit("update", "Shift", editingId || "", `${form.staff_name} → ${form.participant_name}`,
+        `Allocation override: ${eligibility.blockers.join("; ")}`, { category: "security", result: "override" });
+    }
     if (editingId) {
       await base44.entities.Shift.update(editingId, form);
     } else {
@@ -151,6 +170,7 @@ export default function Rostering() {
       // Attach a blank shift note to the new rostered shift (2027 workbooks)
       attachBlankShiftNotes([created]).catch(() => {});
     }
+    setOverrideOk(false);
     setShowForm(false);
     setEditingId(null);
     setForm(EMPTY_FORM);
@@ -456,7 +476,7 @@ export default function Rostering() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label>Staff Member</Label>
-                <Select value={form.staff_name} onValueChange={(v) => update("staff_name", v)}>
+                <Select value={form.staff_name} onValueChange={(v) => { setOverrideOk(false); update("staff_name", v); }}>
                   <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
                   <SelectContent>{staff.map(s => <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>)}</SelectContent>
                 </Select>
@@ -530,7 +550,19 @@ export default function Rostering() {
                 <SelectContent>{["Scheduled","Confirmed","Completed","Cancelled","No Show"].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <Button onClick={save} disabled={!form.staff_name || !form.participant_name || !form.date} className="w-full rounded-xl font-bold">Save Shift</Button>
+            {form.staff_name && !eligibility.eligible && (
+              <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-2">
+                <p className="text-xs font-black text-rose-700">Not cleared for allocation</p>
+                <ul className="text-[11px] text-rose-700 list-disc pl-4 space-y-0.5">
+                  {eligibility.blockers.map((b, i) => <li key={i}>{b}</li>)}
+                </ul>
+                <label className="flex items-center gap-2 text-[11px] font-bold text-rose-800">
+                  <input type="checkbox" checked={overrideOk} onChange={(e) => setOverrideOk(e.target.checked)} />
+                  Override — record reason in the audit log
+                </label>
+              </div>
+            )}
+            <Button onClick={save} disabled={!canSave} className="w-full rounded-xl font-bold">Save Shift</Button>
           </div>
         </DialogContent>
       </Dialog>
