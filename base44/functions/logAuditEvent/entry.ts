@@ -17,6 +17,25 @@ export default async function (req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') {
+      // Audit entries are admin-only; record the refused attempt with the server-derived actor.
+      await base44.asServiceRole.entities.AuditLog.create({
+        action: 'update',
+        event_category: 'access_denied',
+        result: 'denied',
+        entity_type: 'AuditLog',
+        entity_name: user.email || '',
+        performed_by: user.email || 'unknown',
+        performed_by_name: user.full_name || '',
+        actor_role: user.role,
+        details: 'Refused: recording audit events requires an admin',
+        source: 'backend_function',
+        correlation_id: crypto.randomUUID(),
+        occurred_at: new Date().toISOString(),
+        reviewed: false,
+      }).catch(() => {});
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     const body = await req.json().catch(() => ({}));
     const action = ACTIONS.includes(body.action) ? body.action : null;
