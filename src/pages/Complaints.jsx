@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ComplaintResolutionEditor from "@/components/complaints/ComplaintResolutionEditor";
 
 const STATUS_COLORS = {
   Open: "bg-rose-100 text-rose-700",
@@ -51,7 +52,16 @@ export default function Complaints() {
 
   const updateStatus = async (id, status) => {
     const rec = complaints.find(c => c.id === id);
-    await base44.entities.Complaint.update(id, { status });
+    if (status === "Resolved" && (!rec?.resolution?.trim() || !rec?.resolved_date)) {
+      window.alert("Record a resolution and resolved date in the complaint details before resolving it.");
+      setSelected(rec || null);
+      return;
+    }
+    const me = await base44.auth.me();
+    await base44.entities.Complaint.update(id, {
+      status,
+      history: [...(rec?.history || []), { at: new Date().toISOString(), by: me?.email || "", action: `Status: ${rec?.status} → ${status}` }],
+    });
     await logAudit("update", "Complaint", id, rec?.participant_name || "", `Changed status to ${status}`);
     load();
   };
@@ -136,12 +146,14 @@ export default function Complaints() {
                 <p className="font-black text-muted-foreground mb-1">Description</p>
                 <p>{selected.description}</p>
               </div>
-              {selected.resolution && (
-                <div className="bg-emerald-50 rounded-xl p-4">
-                  <p className="font-black text-emerald-700 mb-1">Resolution</p>
-                  <p className="text-emerald-800">{selected.resolution}</p>
-                </div>
-              )}
+              <ComplaintResolutionEditor
+                complaint={selected}
+                onSaved={async () => {
+                  const updated = await base44.entities.Complaint.list("-date_received");
+                  setComplaints(updated);
+                  setSelected(updated.find((c) => c.id === selected.id) || null);
+                }}
+              />
             </div>
           )}
         </DialogContent>

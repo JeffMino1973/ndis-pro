@@ -55,6 +55,72 @@
       "type": "string",
       "title": "Incident Date",
       "format": "date"
+    },
+    "reportable": {
+      "type": "boolean",
+      "title": "Reportable Incident",
+      "default": false
+    },
+    "reportable_category": {
+      "type": "string",
+      "title": "Reportable Category",
+      "enum": [
+        "Death",
+        "Serious Injury",
+        "Sexual Misconduct",
+        "Child Related",
+        "Use of Restrictive Practice",
+        "Unauthorised Restrictive Practice",
+        "Other"
+      ]
+    },
+    "notified_commission": {
+      "type": "boolean",
+      "title": "Notified NDIS Commission",
+      "default": false
+    },
+    "notified_date": {
+      "type": "string",
+      "title": "Notification Date",
+      "format": "date"
+    },
+    "commission_reference": {
+      "type": "string",
+      "title": "Commission Reference"
+    },
+    "investigation_findings": {
+      "type": "string",
+      "title": "Investigation Findings"
+    },
+    "corrective_actions": {
+      "type": "string",
+      "title": "Corrective Actions"
+    },
+    "closed_by": {
+      "type": "string",
+      "title": "Closed By"
+    },
+    "closed_at": {
+      "type": "string",
+      "title": "Closed At"
+    },
+    "history": {
+      "type": "array",
+      "title": "Status History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "required": [

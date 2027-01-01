@@ -9,12 +9,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatDate } from "@/lib/utils";
+import IncidentManageDialog from "@/components/incidents/IncidentManageDialog";
+import { incidentNotificationDue } from "@/utils/reportingDeadlines";
 
 export default function Incidents() {
   const [incidents, setIncidents] = useState([]);
   const [participants, setParticipants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [managing, setManaging] = useState(null);
   const [form, setForm] = useState({
     participant_name: "",
     incident_type: "Injury",
@@ -23,6 +26,8 @@ export default function Incidents() {
     action_taken: "",
     incident_date: new Date().toISOString().split("T")[0],
     status: "Open",
+    reportable: false,
+    reportable_category: "",
   });
 
   const load = async () => {
@@ -41,7 +46,7 @@ export default function Incidents() {
     const saved = await base44.entities.Incident.create(form);
     await logAudit("create", "Incident", saved.id, form.participant_name, `Created incident: ${form.incident_type} - ${form.severity}`);
     setShowForm(false);
-    setForm({ participant_name: "", incident_type: "Injury", severity: "Medium", description: "", action_taken: "", incident_date: new Date().toISOString().split("T")[0], status: "Open" });
+    setForm({ participant_name: "", incident_type: "Injury", severity: "Medium", description: "", action_taken: "", incident_date: new Date().toISOString().split("T")[0], status: "Open", reportable: false, reportable_category: "" });
     load();
   };
 
@@ -106,10 +111,20 @@ export default function Incidents() {
                   </div>
                   <p className="text-sm font-bold text-foreground">{inc.description}</p>
                   {inc.action_taken && <p className="text-xs text-muted-foreground mt-1">Action: {inc.action_taken}</p>}
+                  {inc.reportable && (
+                    <p className={`text-[11px] font-bold mt-2 ${inc.notified_commission ? "text-emerald-700" : "text-rose-700"}`}>
+                      {inc.notified_commission
+                        ? `Reportable (${inc.reportable_category || "other"}) · notified ${formatDate(inc.notified_date) || ""} ${inc.commission_reference ? `· ref ${inc.commission_reference}` : ""}`
+                        : `Reportable (${inc.reportable_category || "other"}) · notify NDIS Commission by ${formatDate(incidentNotificationDue(inc))}`}
+                    </p>
+                  )}
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="text-xs font-bold text-foreground">{formatDate(inc.incident_date)}</p>
-                  {inc.participant_name && <p className="text-[10px] text-muted-foreground">{inc.participant_name}</p>}
+                <div className="text-right shrink-0 space-y-2">
+                  <div>
+                    <p className="text-xs font-bold text-foreground">{formatDate(inc.incident_date)}</p>
+                    {inc.participant_name && <p className="text-[10px] text-muted-foreground">{inc.participant_name}</p>}
+                  </div>
+                  <Button size="sm" variant="outline" onClick={() => setManaging(inc)} className="rounded-xl text-xs font-bold h-7 px-3">Manage</Button>
                 </div>
               </div>
             </div>
@@ -154,6 +169,21 @@ export default function Incidents() {
               <Label>Date</Label>
               <Input type="date" value={form.incident_date} onChange={(e) => setForm({...form, incident_date: e.target.value})} />
             </div>
+            <label className="flex items-center gap-2 text-xs font-bold">
+              <input type="checkbox" checked={!!form.reportable} onChange={(e) => setForm({ ...form, reportable: e.target.checked })} />
+              Reportable incident (NDIS Commission notification required)
+            </label>
+            {form.reportable && (
+              <div>
+                <Label>Reportable Category</Label>
+                <Select value={form.reportable_category || ""} onValueChange={(v) => setForm({ ...form, reportable_category: v })}>
+                  <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+                  <SelectContent>
+                    {["Death", "Serious Injury", "Sexual Misconduct", "Child Related", "Use of Restrictive Practice", "Unauthorised Restrictive Practice", "Other"].map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div>
               <Label>Description</Label>
               <Textarea value={form.description} onChange={(e) => setForm({...form, description: e.target.value})} placeholder="Describe what happened..." className="h-24" />
@@ -168,6 +198,10 @@ export default function Incidents() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {managing && (
+        <IncidentManageDialog incident={managing} onClose={() => setManaging(null)} onSaved={load} />
+      )}
     </div>
   );
 }

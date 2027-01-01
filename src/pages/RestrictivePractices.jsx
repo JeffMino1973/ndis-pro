@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatDate } from "@/lib/utils";
+import { restrictivePracticeAuthorisation } from "@/utils/reportingDeadlines";
 
 const PRACTICE_TYPES = ["Chemical Restraint", "Mechanical Restraint", "Physical Restraint", "Environmental Restraint", "Seclusion"];
 
@@ -74,6 +75,13 @@ export default function RestrictivePractices() {
   const set = (f, v) => setForm(p => ({ ...p, [f]: v }));
 
   const handleSave = async (status) => {
+    if (status === "Submitted") {
+      const auth = restrictivePracticeAuthorisation(form);
+      if (!auth.authorised && !form.reported_to_commission) {
+        window.alert(`${auth.reason}. An unauthorised restrictive practice must be reported to the NDIS Commission before submitting — tick "Reported to NDIS Commission" and record the date and reference.`);
+        return;
+      }
+    }
     const data = { ...form, status };
     if (editingId) {
       await base44.entities.RestrictivePractice.update(editingId, data);
@@ -231,6 +239,11 @@ export default function RestrictivePractices() {
                     {r.reported_to_commission
                       ? <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-0.5"><CheckCircle size={10} /> Reported</span>
                       : <span className="text-[10px] font-bold text-rose-600 flex items-center gap-0.5"><AlertTriangle size={10} /> Not Reported</span>}
+                    {!restrictivePracticeAuthorisation(r).authorised && (
+                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                        Unauthorised · {restrictivePracticeAuthorisation(r).reason}
+                      </span>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2 mb-2">
                     <DaysUntil date={r.authorisation_expiry} label="Auth" />

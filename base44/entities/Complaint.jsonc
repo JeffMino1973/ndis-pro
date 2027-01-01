@@ -60,6 +60,29 @@
       "type": "string",
       "title": "Resolved Date",
       "format": "date"
+    },
+    "acknowledged_date": {
+      "type": "string",
+      "title": "Acknowledged Date",
+      "format": "date"
+    },
+    "history": {
+      "type": "array",
+      "title": "Status History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "required": [
