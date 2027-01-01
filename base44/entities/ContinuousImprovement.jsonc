@@ -1,0 +1,136 @@
+{
+  "name": "ContinuousImprovement",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Improvement Action"
+    },
+    "source": {
+      "type": "string",
+      "title": "Source",
+      "enum": [
+        "Complaint",
+        "Incident",
+        "Feedback",
+        "Audit",
+        "Restrictive Practice Review",
+        "Staff Suggestion",
+        "Participant Feedback",
+        "Other"
+      ],
+      "default": "Other",
+      "enumColors": [
+        "red",
+        "pink",
+        "blue",
+        "yellow",
+        "purple",
+        "green",
+        "blue",
+        "gray"
+      ]
+    },
+    "source_reference": {
+      "type": "string",
+      "title": "Source Reference"
+    },
+    "description": {
+      "type": "string",
+      "title": "What Happened / Issue"
+    },
+    "root_cause": {
+      "type": "string",
+      "title": "Root Cause Analysis"
+    },
+    "action_required": {
+      "type": "string",
+      "title": "Action Required"
+    },
+    "owner": {
+      "type": "string",
+      "title": "Action Owner"
+    },
+    "due_date": {
+      "type": "string",
+      "title": "Due Date",
+      "format": "date"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "Identified",
+        "In Progress",
+        "Implemented",
+        "Verified",
+        "Not Proceeding"
+      ],
+      "default": "Identified",
+      "enumColors": [
+        "blue",
+        "yellow",
+        "purple",
+        "green",
+        "gray"
+      ]
+    },
+    "verification_notes": {
+      "type": "string",
+      "title": "Verification Notes (did the change work?)"
+    },
+    "verified_by": {
+      "type": "string",
+      "title": "Verified By"
+    },
+    "verified_date": {
+      "type": "string",
+      "title": "Verified Date",
+      "format": "date"
+    },
+    "history": {
+      "type": "array",
+      "title": "Action History",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "title",
+    "source"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
