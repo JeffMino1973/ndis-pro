@@ -44,6 +44,23 @@ export const BACKUP_COLLECTIONS = [
   { name: "StationeryTemplate", label: "Stationery Templates", group: "Portal & Settings" },
   { name: "NavPermissions", label: "Menu Permissions", group: "Portal & Settings" },
   { name: "OnboardingRequest", label: "Onboarding Requests", group: "Portal & Settings" },
+
+  { name: "PolicyRegister", label: "Policy Register", group: "Governance & Workforce" },
+  { name: "PolicyAcknowledgement", label: "Policy Acknowledgements", group: "Governance & Workforce" },
+  { name: "ProviderRegister", label: "Provider Register", group: "Governance & Workforce" },
+  { name: "InsurancePolicy", label: "Insurance Policies", group: "Governance & Workforce" },
+  { name: "PublicClaim", label: "Public Claims", group: "Governance & Workforce" },
+  { name: "PrivacyBreach", label: "Privacy Breaches", group: "Governance & Workforce" },
+  { name: "PrivacyRequest", label: "Privacy Requests", group: "Governance & Workforce" },
+  { name: "ContinuousImprovement", label: "Continuous Improvement", group: "Governance & Workforce" },
+  { name: "Feedback", label: "Feedback", group: "Governance & Workforce" },
+  { name: "RestrictivePracticeAuthorisation", label: "Restrictive Practice Authorisations", group: "Governance & Workforce" },
+  { name: "WorkerScreening", label: "Worker Screening", group: "Governance & Workforce" },
+  { name: "WorkerEngagement", label: "Worker Engagements", group: "Governance & Workforce" },
+  { name: "StaffCompetency", label: "Staff Competency", group: "Governance & Workforce" },
+  { name: "ParticipantAccess", label: "Participant Portal Access", group: "Governance & Workforce" },
+  { name: "ParticipantConsent", label: "Participant Consents", group: "Governance & Workforce" },
+  { name: "MonthEndClose", label: "Month-End Closes", group: "Governance & Workforce" },
 ];
 
 export const BACKUP_GROUPS = [
@@ -53,6 +70,7 @@ export const BACKUP_GROUPS = [
   "Compliance & Plans",
   "Learning",
   "Portal & Settings",
+  "Governance & Workforce",
 ];
 
 export function downloadJSON(data, filename) {
