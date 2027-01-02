@@ -156,9 +156,42 @@ export default function Rostering() {
   const EMPTY_FORM = { participant_name: "", staff_name: "", date: "", start_time: "09:00", end_time: "11:00", support_type: "", support_item_code: "", hourly_rate: "", program_type: "Life Skills Program", status: "Scheduled", notes: "" };
 
   const openAdd = () => { setEditingId(null); setForm(EMPTY_FORM); setOverrideOk(false); setOverrideReason(""); setShowForm(true); };
-  const openEdit = (s) => {
+  // Reverses the invoice/payslip link on a locked shift so it can be edited again.
+  const confirmUnlock = async (s) => {
     const lock = shiftLockReason(s);
-    if (lock) { window.alert(`${lock} Reverse the invoice or payslip before changing it.`); return; }
+    if (!lock) return true;
+    const what = [s.invoiced && "invoice", s.payslip_added && "payslip"].filter(Boolean).join(" and ");
+    const ok = window.confirm(
+      `${lock}\n\nReverse the ${what} link and unlock this shift? The existing ${what} record is kept as-is — edit or delete it separately if needed.`
+    );
+    if (!ok) return false;
+    const reason = window.prompt(`Reason for reversing the ${what} link on ${formatDate(s.date)} (${s.staff_name} → ${s.participant_name}):`);
+    if (!reason || !reason.trim()) return false;
+    const me = await base44.auth.me();
+    const entry = {
+      at: new Date().toISOString(),
+      by: me?.email || "unknown",
+      action: "Lock reversed",
+      detail: `Reversed ${what} link — shift unlocked · Reason: ${reason.trim()}`,
+    };
+    await base44.entities.Shift.update(s.id, {
+      invoiced: false,
+      payslip_added: false,
+      change_reason: reason.trim(),
+      history: [...(s.history || []), entry],
+    });
+    logAudit("update", "Shift", s.id, `${s.staff_name} → ${s.participant_name}`,
+      `Reversed ${what} lock on ${s.date} ${s.start_time}–${s.end_time}: ${reason.trim()}`,
+      { category: "record_change" });
+    await load();
+    return true;
+  };
+
+  const openEdit = async (s) => {
+    if (shiftLockReason(s)) {
+      const ok = await confirmUnlock(s);
+      if (!ok) return;
+    }
     setEditingId(s.id); setOverrideOk(false); setOverrideReason("");
     setForm({ participant_name: s.participant_name, staff_name: s.staff_name, date: s.date, start_time: s.start_time, end_time: s.end_time, support_type: s.support_type || "", support_item_code: s.support_item_code || "", hourly_rate: s.hourly_rate || "", program_type: s.program_type || "Life Skills Program", status: s.status, notes: s.notes || "" });
     setShowForm(true);
@@ -215,8 +248,10 @@ export default function Rostering() {
 
   const deleteShift = async (id) => {
     const s = shifts.find((x) => x.id === id);
-    const lock = shiftLockReason(s);
-    if (lock) { window.alert(`${lock} Reverse the invoice or payslip before deleting it.`); return; }
+    if (shiftLockReason(s)) {
+      const ok = await confirmUnlock(s);
+      if (!ok) return;
+    }
     if (!window.confirm("Delete this shift?")) return;
     await base44.entities.Shift.delete(id);
     logAudit("delete", "Shift", id, s ? `${s.staff_name} → ${s.participant_name}` : "", s ? `Deleted shift ${s.date} ${s.start_time}–${s.end_time}` : "", { category: "record_change" });
